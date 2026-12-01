@@ -119,6 +119,7 @@ const S=[
  {name:'NOIR',turnSrc:TURN_NOIR,liq:0x3a1a0b,halo:0xff9a4a,side:1,lean:-.38,turn:t=>{t=cl((t-.16)/.66);return t<.35?qIn(t/.35)*.22:.22+.78*qOut((t-.35)/.65)},gc:'#24140b',
   light:{key:0xffb070,ki:.9,kp:[3,1,-1],rim:3.2,top:0,amb:.08}}];
 const bottles=S.map(s=>makeBottle(s.turnSrc,s.halo));
+const SPIN=[7,10,9];/* seconds per full turn: AUBE brisk, IRIS slow, NOIR heavy */
 
 /* a photographed travertine plinth the three bottles settle onto in the finale */
 const SLAB_AR=2400/542,BASE_Y=-1.04;
@@ -234,7 +235,11 @@ function frame(){
   b.root.position.copy(b.pos);
   b.tilt.rotation.z=s.lean*leanA;
   b.tilt.rotation.x=.05*leanA;
-  b.setTurn(turn);
+  /* continuous turntable, independent of scroll; in the finale each bottle eases round to face front */
+  if(b.acc===undefined)b.acc=0;
+  if(fs<.02){b.acc+=dt/SPIN[i];b.hold=Math.ceil(b.acc)}
+  else{const tgt=b.hold||Math.ceil(b.acc);const step=Math.min(dt/SPIN[i],Math.max(0,tgt-b.acc));b.acc+=step*(.35+.65*cl((tgt-b.acc)*4))}
+  b.setTurn(RM?0:b.acc);
   b.tilt.position.y=Math.sin(T*(i===2?.45:.7)+i)*(i===2?.02:.035)*(1-fin);
   b.halo.material.opacity=fs>.02?.55*fin:(lp>0&&lp<1?.95:0)*cl(1-Math.abs(b.pos.y-Y)/6);
   b.root.visible=b.pos.y>-7.6&&b.pos.y<8.8;
