@@ -14,6 +14,9 @@ const TURN_AUBE = "https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HK
 const TURN_IRIS = "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp"
 const TURN_NOIR = "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"
 const SLAB_SRC = "https://framerusercontent.com/images/UszlSsf764nKXWFj5UHBRW6bFMA.webp"
+const STILL_AUBE = "https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp"
+const STILL_IRIS = "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp"
+const STILL_NOIR = "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"
 const ENV_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js/+esm"
 
 const CSS = `
@@ -100,26 +103,30 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const TURN_F=40,TURN_C=8,TURN_R=5,PW=1.75,PH=PW*573/360;
 const turnGeo=new THREE.PlaneGeometry(PW,PH);
 const haloT=canvasTex(256,256,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'rgba(255,255,255,.5)');gr.addColorStop(.45,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)});
-function makeBottle(src,haloCol){
+function makeBottle(src,stillSrc,haloCol){
  const root=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group();root.add(tilt);tilt.add(spin);scene.add(root);
  const t=TL.load(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.repeat.set(1/TURN_C,1/TURN_R);t.generateMipmaps=true;
  const photo=new THREE.Mesh(turnGeo,new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.03,toneMapped:false,fog:false,side:THREE.DoubleSide}));
  photo.position.y=.12;photo.renderOrder=2;spin.add(photo);
+ /* a full-resolution photograph of the front view, shown whenever the bottle rests facing us */
+ const st=TL.load(stillSrc);st.colorSpace=THREE.SRGBColorSpace;st.anisotropy=8;
+ const still=new THREE.Mesh(turnGeo,new THREE.MeshBasicMaterial({map:st,transparent:true,depthWrite:false,toneMapped:false,fog:false,opacity:0}));
+ still.position.set(0,.12,.004);still.renderOrder=3;spin.add(still);
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial({map:haloT,color:haloCol,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:0}));halo.position.set(0,-.2,-1.6);root.add(halo);
  root.position.set(0,-8,0);
  const setTurn=(u)=>{let f=Math.round(((u%1)+1)%1*TURN_F)%TURN_F;t.offset.set((f%TURN_C)/TURN_C,1-(Math.floor(f/TURN_C)+1)/TURN_R)};setTurn(0);
- return {root,tilt,spin,halo,setTurn,pos:new THREE.Vector3(0,-8,0),vel:new THREE.Vector3()};
+ return {root,tilt,spin,halo,setTurn,still,pos:new THREE.Vector3(0,-8,0),vel:new THREE.Vector3()};
 }
 /* each scent has its own character: lean, turn curve, light, current */
 const S=[
- {name:'AUBE',turnSrc:TURN_AUBE,liq:0xc77a1e,halo:0xffc27a,side:1,lean:-.31,turn:t=>sine((t-.18)/.5),gc:'#2b2410',
+ {name:'AUBE',turnSrc:TURN_AUBE,stillSrc:STILL_AUBE,liq:0xc77a1e,halo:0xffc27a,side:1,lean:-.31,turn:t=>sine((t-.18)/.5),gc:'#2b2410',
   light:{key:0xffd29a,ki:2.6,kp:[-4,1.2,4],rim:1.0,top:0,amb:.16}},
- {name:'IRIS',turnSrc:TURN_IRIS,liq:0xa892cf,halo:0xd8c8ff,side:-1,lean:.26,turn:t=>smooth((t-.1)/.78),gc:'#211a2c',
+ {name:'IRIS',turnSrc:TURN_IRIS,stillSrc:STILL_IRIS,liq:0xa892cf,halo:0xd8c8ff,side:-1,lean:.26,turn:t=>smooth((t-.1)/.78),gc:'#211a2c',
   light:{key:0xf2e8ff,ki:1.4,kp:[0,5,3],rim:.7,top:1.4,amb:.3}},
- {name:'NOIR',turnSrc:TURN_NOIR,liq:0x3a1a0b,halo:0xff9a4a,side:1,lean:-.38,turn:t=>{t=cl((t-.16)/.66);return t<.35?qIn(t/.35)*.22:.22+.78*qOut((t-.35)/.65)},gc:'#24140b',
+ {name:'NOIR',turnSrc:TURN_NOIR,stillSrc:STILL_NOIR,liq:0x3a1a0b,halo:0xff9a4a,side:1,lean:-.38,turn:t=>{t=cl((t-.16)/.66);return t<.35?qIn(t/.35)*.22:.22+.78*qOut((t-.35)/.65)},gc:'#24140b',
   light:{key:0xffb070,ki:.9,kp:[3,1,-1],rim:3.2,top:0,amb:.08}}];
-const bottles=S.map(s=>makeBottle(s.turnSrc,s.halo));
-const SPIN=[7,10,9];/* seconds per full turn: AUBE brisk, IRIS slow, NOIR heavy */
+const bottles=S.map(s=>makeBottle(s.turnSrc,s.stillSrc,s.halo));
+const SPIN=[5.5,7,6.5],HOLD=2.6;/* seconds per turn (AUBE brisk, IRIS slow, NOIR heavy), then a pause facing front */
 
 /* a photographed travertine plinth the three bottles settle onto in the finale */
 const SLAB_AR=2400/542,BASE_Y=-1.04;
@@ -235,11 +242,16 @@ function frame(){
   b.root.position.copy(b.pos);
   b.tilt.rotation.z=s.lean*leanA;
   b.tilt.rotation.x=.05*leanA;
-  /* continuous turntable, independent of scroll; in the finale each bottle eases round to face front */
-  if(b.acc===undefined)b.acc=0;
-  if(fs<.02){b.acc+=dt/SPIN[i];b.hold=Math.ceil(b.acc)}
-  else{const tgt=b.hold||Math.ceil(b.acc);const step=Math.min(dt/SPIN[i],Math.max(0,tgt-b.acc));b.acc+=step*(.35+.65*cl((tgt-b.acc)*4))}
-  b.setTurn(RM?0:b.acc);
+  /* turntable rhythm, independent of scroll: one eased turn, then a pause facing front on a full-resolution photograph */
+  if(b.clk===undefined)b.clk=SPIN[i]+.01;
+  const P=SPIN[i]+HOLD,ph0=b.clk%P;
+  if(!(fs>.02&&ph0>=SPIN[i]))b.clk+=dt;
+  const ph=b.clk%P,turning=ph<SPIN[i];
+  const acc=Math.floor(b.clk/P)+(turning?sine(ph/SPIN[i]):1);
+  const hold=ph-SPIN[i];
+  let so=turning?0:Math.min(cl(hold/.3),fs>.02?1:cl((HOLD-hold)/.3));
+  if(RM){so=1}
+  b.setTurn(RM?0:acc);b.still.material.opacity=so;b.still.visible=so>.003;
   b.tilt.position.y=Math.sin(T*(i===2?.45:.7)+i)*(i===2?.02:.035)*(1-fin);
   b.halo.material.opacity=fs>.02?.55*fin:(lp>0&&lp<1?.95:0)*cl(1-Math.abs(b.pos.y-Y)/6);
   b.root.visible=b.pos.y>-7.6&&b.pos.y<8.8;

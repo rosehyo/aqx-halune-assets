@@ -8,6 +8,7 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
 const BASE = "https://cdn.jsdelivr.net/gh/rosehyo/aqx-halune-assets@main/halune/"
 const TURN = "https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp"
+const STILL = "https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp"
 
 const CSS = `
 .hlh{--bg:#101010;--amber:#AF9471;--ivory:#DCD5C7;--mist:#F3F0E9;--mute:#b3ab9e;position:relative;width:100%;height:230vh;background:var(--bg);color:var(--ivory);font:300 16px/1.75 'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased}
@@ -30,6 +31,7 @@ const CSS = `
 .hlh{--bh:min(66vh,620px)}
 .hlh .bottle{position:absolute;aspect-ratio:360/573;height:calc(var(--bh) / .76);left:50%;bottom:calc(var(--bh) * .13);transform:translateX(-42.5%)}
 .hlh .bottle .fr{position:absolute;inset:0;background:url('${TURN}') 0 0/800% 500% no-repeat}
+.hlh .bottle .fr.s{background:url('${STILL}') 0 0/100% 100% no-repeat;transition:opacity .35s}
 .hlh .bottle .dim{filter:brightness(.12) saturate(.6)}
 .hlh .bottle .lit{-webkit-mask-image:linear-gradient(100deg,#000 calc(var(--l,1)*160% - 60%),transparent calc(var(--l,1)*160% - 30%));mask-image:linear-gradient(100deg,#000 calc(var(--l,1)*160% - 60%),transparent calc(var(--l,1)*160% - 30%))}
 .hlh .plinth{position:absolute;left:50%;bottom:calc(-1 * var(--bh) * .2);width:calc(var(--bh) * 1.33);will-change:filter;transform:translateX(-50%);-webkit-mask-image:radial-gradient(60% 70% at 50% 40%,#000 55%,transparent 75%);mask-image:radial-gradient(60% 70% at 50% 40%,#000 55%,transparent 75%)}
@@ -106,7 +108,7 @@ export default function HaluneHero(props: Props) {
         }
         sizeDust()
         window.addEventListener("resize", sizeDust)
-        const fA = q(".fr.a"), fD = q(".fr.d"), plinth = q(".plinth")
+        const fS = q(".fr.s.lit"), fSd = q(".fr.sd"), fA = q(".fr.a"), fD = q(".fr.d"), plinth = q(".plinth")
         let tf = 0
         const setF = (n: HTMLElement, f: number) => { f = ((Math.round(f) % 40) + 40) % 40; n.style.backgroundPosition = ((f % 8) / 7) * 100 + "% " + (Math.floor(f / 8) / 4) * 100 + "%" }
         const hBack = q(".pin > .back"), hRefrT = q(".refr .giant"), hStand = q(".stand"), hBottle = q(".bottle"), hRefr = q(".refr"), hGlint = q(".glint"), hCopy = q(".copy"), smoke = q(".smoke"), bar = q(".bar")
@@ -128,7 +130,7 @@ export default function HaluneHero(props: Props) {
                 smoke.style.transform = "translate(" + (dx * -30 + Math.sin(T * 0.15) * 20) + "px," + dy * -20 + "px) scale(1.05)"
                 /* the bottle turns a few degrees as the camera moves in, so it reads as a solid object, not a card */
                 tf += (hp * 6 + dx * 2.4 - tf) * 0.12
-                                const fn = Math.round(tf); setF(fA, fn); setF(fD, fn)
+                                const fn = Math.round(tf); setF(fA, fn); setF(fD, fn); const sOn = fn === 0 ? "1" : "0"; fS.style.opacity = sOn; fSd.style.opacity = sOn
                 /* depth of field: the backdrop and plinth soften as we move in */
                 const dof = hp * 7
                 hBack.style.filter = "blur(" + dof + "px)"; smoke.style.filter = "blur(" + dof * 0.6 + "px)"; plinth.style.filter = "blur(" + hp * 0.8 + "px) brightness(" + (1 - hp * 0.25) + ")"
@@ -183,7 +185,9 @@ export default function HaluneHero(props: Props) {
                     <img className="plinth" src={BASE + "plinth.jpg"} alt="" />
                     <div className="bottle">
                         <div className="fr d dim" />
+                        <div className="fr s sd dim" aria-hidden="true" />
                         <div className="fr a lit" role="img" aria-label="HALUNE AUBE 향수병" />
+                        <div className="fr s lit" aria-hidden="true" />
                     </div>
                 </div>
                 <div className="refr" aria-hidden="true"><div className="giant back">{word}</div></div>
