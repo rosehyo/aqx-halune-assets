@@ -28,7 +28,7 @@ const CSS = `
 .hlh .glint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;clip-path:inset(50% 50% 50% 50%)}
 .hlh .stand{position:absolute;left:var(--bx,64%);bottom:6vh;transform:translateX(-50%);transform-style:preserve-3d;will-change:transform}
 .hlh{--bh:min(66vh,620px)}
-.hlh .bottle{position:absolute;aspect-ratio:360/573;height:calc(var(--bh) / .76);left:50%;bottom:calc(var(--bh) / .76 * -.082);transform:translateX(-42.5%)}
+.hlh .bottle{position:absolute;aspect-ratio:360/573;height:calc(var(--bh) / .76);left:50%;bottom:calc(var(--bh) * .13);transform:translateX(-42.5%)}
 .hlh .bottle .fr{position:absolute;inset:0;background:url('${TURN}') 0 0/800% 500% no-repeat}
 .hlh .bottle .dim{filter:brightness(.12) saturate(.6)}
 .hlh .bottle .lit{-webkit-mask-image:linear-gradient(100deg,#000 calc(var(--l,1)*160% - 60%),transparent calc(var(--l,1)*160% - 30%));mask-image:linear-gradient(100deg,#000 calc(var(--l,1)*160% - 60%),transparent calc(var(--l,1)*160% - 30%))}
@@ -106,7 +106,7 @@ export default function HaluneHero(props: Props) {
         }
         sizeDust()
         window.addEventListener("resize", sizeDust)
-        const fA = q(".fr.a"), fB = q(".fr.b"), fD = q(".fr.d"), plinth = q(".plinth")
+        const fA = q(".fr.a"), fD = q(".fr.d"), plinth = q(".plinth")
         let tf = 0
         const setF = (n: HTMLElement, f: number) => { f = ((Math.round(f) % 40) + 40) % 40; n.style.backgroundPosition = ((f % 8) / 7) * 100 + "% " + (Math.floor(f / 8) / 4) * 100 + "%" }
         const hBack = q(".pin > .back"), hRefrT = q(".refr .giant"), hStand = q(".stand"), hBottle = q(".bottle"), hRefr = q(".refr"), hGlint = q(".glint"), hCopy = q(".copy"), smoke = q(".smoke"), bar = q(".bar")
@@ -128,8 +128,7 @@ export default function HaluneHero(props: Props) {
                 smoke.style.transform = "translate(" + (dx * -30 + Math.sin(T * 0.15) * 20) + "px," + dy * -20 + "px) scale(1.05)"
                 /* the bottle turns a few degrees as the camera moves in, so it reads as a solid object, not a card */
                 tf += (hp * 6 + dx * 2.4 - tf) * 0.12
-                const f0 = Math.floor(tf), fr = tf - f0
-                setF(fA, f0); setF(fD, f0); setF(fB, f0 + 1); fB.style.opacity = String(fr)
+                                const fn = Math.round(tf); setF(fA, fn); setF(fD, fn)
                 /* depth of field: the backdrop and plinth soften as we move in */
                 const dof = hp * 7
                 hBack.style.filter = "blur(" + dof + "px)"; smoke.style.filter = "blur(" + dof * 0.6 + "px)"; plinth.style.filter = "blur(" + hp * 2.2 + "px) brightness(" + (1 - hp * 0.25) + ")"
@@ -185,7 +184,6 @@ export default function HaluneHero(props: Props) {
                     <div className="bottle">
                         <div className="fr d dim" />
                         <div className="fr a lit" role="img" aria-label="HALUNE AUBE 향수병" />
-                        <div className="fr b lit" aria-hidden="true" style={{ opacity: 0 }} />
                     </div>
                 </div>
                 <div className="refr" aria-hidden="true"><div className="giant back">{word}</div></div>
