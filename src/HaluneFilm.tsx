@@ -10,6 +10,9 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 const BASE = "https://cdn.jsdelivr.net/gh/rosehyo/aqx-halune-assets@main/halune/"
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/+esm"
 const RBG_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js/+esm"
+const TURN_AUBE = "https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp"
+const TURN_IRIS = "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp"
+const TURN_NOIR = "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"
 const ENV_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js/+esm"
 
 const CSS = `
@@ -92,45 +95,29 @@ const smooth=t=>{t=cl(t);return t*t*t*(t*(t*6-15)+10)};
 const mix=(a,b,t)=>a+(b-a)*t;
 
 /* ---------- bottles ---------- */
-const W=1.32,H=1.5,D=.62;
-const capT=tex('cap.jpg');
-const baseGeo=new RoundedBoxGeometry(W-.06,.3,D-.06,4,.08);
-const stripT=canvasTex(32,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.2,'rgba(255,248,236,.9)');gr.addColorStop(.8,'rgba(255,248,236,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
-const glassGeo=new RoundedBoxGeometry(W,H,D,6,.12),liqGeo=new RoundedBoxGeometry(W-.2,H-.52,D-.16,4,.07),capGeo=new RoundedBoxGeometry(.6,.6,.6,3,.03);
+/* real photographed turntables: 40 frames per bottle in an 8x5 atlas, keyed onto transparency */
+const TURN_F=40,TURN_C=8,TURN_R=5,PW=1.75,PH=PW*573/360;
+const turnGeo=new THREE.PlaneGeometry(PW,PH);
 const haloT=canvasTex(256,256,(g,w)=>{const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'rgba(255,255,255,.5)');gr.addColorStop(.45,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)});
-function makeBottle(name,liq,haloCol){
+function makeBottle(src,haloCol){
  const root=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group();root.add(tilt);tilt.add(spin);scene.add(root);
- /* glass: a clear outer skin, a faint inner wall for thickness, and a heavy solid base */
- const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.015,transparent:true,opacity:.14,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:2.8,depthWrite:false,fog:false}));glass.renderOrder=3;spin.add(glass);
- const inner=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xfff1dc,roughness:.05,transparent:true,opacity:.1,side:THREE.BackSide,envMapIntensity:1.6,depthWrite:false,fog:false}));inner.scale.set(.9,.93,.8);inner.renderOrder=2;spin.add(inner);
- const base=new THREE.Mesh(baseGeo,new THREE.MeshPhysicalMaterial({color:new THREE.Color(liq).lerp(new THREE.Color(0xfff4e4),.55),roughness:.03,transparent:true,opacity:.2,clearcoat:1,envMapIntensity:2.4,depthWrite:false,fog:false}));base.position.y=-H/2+.16;base.renderOrder=2;spin.add(base);
- /* liquid: lighter near the surface, deeper toward the base, a bright meniscus line on top */
- const lg=liqGeo.clone(),pos=lg.attributes.position,cols=[],cTop=new THREE.Color(liq).lerp(new THREE.Color(0xfff0d0),.1),cBot=new THREE.Color(liq).multiplyScalar(.38);
- for(let k=0;k<pos.count;k++){const t=cl((pos.getY(k)+(H-.5)/2)/(H-.5));const c=cBot.clone().lerp(cTop,Math.pow(t,1.4));cols.push(c.r,c.g,c.b)}
- lg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
- const liquid=new THREE.Mesh(lg,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.08,transparent:true,opacity:.9,clearcoat:.8,clearcoatRoughness:.05,envMapIntensity:1.1,emissive:new THREE.Color(liq).multiplyScalar(.12),fog:false}));liquid.position.y=.13;liquid.renderOrder=1;spin.add(liquid);
- const men=new THREE.Mesh(new THREE.PlaneGeometry(W-.24,D-.2),new THREE.MeshBasicMaterial({color:cTop.clone().lerp(new THREE.Color(0xffffff),.5),transparent:true,opacity:.55,depthWrite:false,fog:false}));men.rotation.x=-Math.PI/2;men.position.y=.13+(H-.5)/2+.003;spin.add(men);
- /* two soft studio strip reflections running down the front edges */
- [-.46,.5].forEach((x,n)=>{const st=new THREE.Mesh(new THREE.PlaneGeometry(n?.05:.09,H*.86),new THREE.MeshBasicMaterial({map:stripT,transparent:true,opacity:n?.45:.7,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));st.position.set(x*W,0,D/2+.004);st.renderOrder=5;spin.add(st)});
- const lc=document.createElement('canvas');lc.width=1024;lc.height=512;const lt=new THREE.CanvasTexture(lc);lt.colorSpace=THREE.SRGBColorSpace;
- const draw=()=>{const g=lc.getContext('2d');g.clearRect(0,0,1024,512);g.shadowColor='rgba(30,14,0,.6)';g.shadowBlur=14;g.fillStyle='#f4ead8';g.textAlign='center';g.font='400 118px "Tenor Sans", sans-serif';g.letterSpacing='10px';g.fillText('HALUNE',512,250);g.font='400 44px "Tenor Sans", sans-serif';g.letterSpacing='14px';g.fillText(name,512,400);lt.needsUpdate=true};
- draw();document.fonts.ready.then(()=>isAlive.v&&draw());
- const lab=new THREE.Mesh(new THREE.PlaneGeometry(W*.86,W*.43),new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false,fog:false}));lab.position.set(0,.05,D/2+.002);lab.renderOrder=4;spin.add(lab);
- const cap=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({map:capT,roughness:.95,bumpMap:capT,bumpScale:.045,fog:false}));cap.position.y=H/2+.31;spin.add(cap);
- spin.position.y=-.3;
+ const t=TL.load(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.repeat.set(1/TURN_C,1/TURN_R);t.generateMipmaps=true;
+ const photo=new THREE.Mesh(turnGeo,new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.03,toneMapped:false,fog:false,side:THREE.DoubleSide}));
+ photo.position.y=.12;photo.renderOrder=2;spin.add(photo);
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial({map:haloT,color:haloCol,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:0}));halo.position.set(0,-.2,-1.6);root.add(halo);
  root.position.set(0,-8,0);
- return {root,tilt,spin,halo,pos:new THREE.Vector3(0,-8,0),vel:new THREE.Vector3()};
+ const setTurn=(u)=>{let f=Math.round(((u%1)+1)%1*TURN_F)%TURN_F;t.offset.set((f%TURN_C)/TURN_C,1-(Math.floor(f/TURN_C)+1)/TURN_R)};setTurn(0);
+ return {root,tilt,spin,halo,setTurn,pos:new THREE.Vector3(0,-8,0),vel:new THREE.Vector3()};
 }
 /* each scent has its own character: lean, turn curve, light, current */
 const S=[
- {name:'AUBE',liq:0xc77a1e,halo:0xffc27a,side:1,lean:-.31,turn:t=>sine((t-.18)/.5),gc:'#2b2410',
+ {name:'AUBE',turnSrc:TURN_AUBE,liq:0xc77a1e,halo:0xffc27a,side:1,lean:-.31,turn:t=>sine((t-.18)/.5),gc:'#2b2410',
   light:{key:0xffd29a,ki:2.6,kp:[-4,1.2,4],rim:1.0,top:0,amb:.16}},
- {name:'IRIS',liq:0xa892cf,halo:0xd8c8ff,side:-1,lean:.26,turn:t=>smooth((t-.1)/.78),gc:'#211a2c',
+ {name:'IRIS',turnSrc:TURN_IRIS,liq:0xa892cf,halo:0xd8c8ff,side:-1,lean:.26,turn:t=>smooth((t-.1)/.78),gc:'#211a2c',
   light:{key:0xf2e8ff,ki:1.4,kp:[0,5,3],rim:.7,top:1.4,amb:.3}},
- {name:'NOIR',liq:0x3a1a0b,halo:0xff9a4a,side:1,lean:-.38,turn:t=>{t=cl((t-.16)/.66);return t<.35?qIn(t/.35)*.22:.22+.78*qOut((t-.35)/.65)},gc:'#24140b',
+ {name:'NOIR',turnSrc:TURN_NOIR,liq:0x3a1a0b,halo:0xff9a4a,side:1,lean:-.38,turn:t=>{t=cl((t-.16)/.66);return t<.35?qIn(t/.35)*.22:.22+.78*qOut((t-.35)/.65)},gc:'#24140b',
   light:{key:0xffb070,ki:.9,kp:[3,1,-1],rim:3.2,top:0,amb:.08}}];
-const bottles=S.map(s=>makeBottle(s.name,s.liq,s.halo));
+const bottles=S.map(s=>makeBottle(s.turnSrc,s.halo));
 
 /* a long stone slab the three bottles settle onto in the finale */
 const stoneT=tex('stone.jpg');stoneT.wrapS=THREE.RepeatWrapping;
@@ -234,7 +221,7 @@ function frame(){
   }else{
    /* finale: each bottle descends from above, a beat apart, and settles without bounce */
    const d=sine((fs-i*.06)/.26);
-   tx=(i-1)*rowX;ty=mix(9,0,d);leanA=0;turn=1;kk=5;
+   tx=(i-1)*rowX;ty=mix(9,-.38,d);leanA=0;turn=1;kk=5;
   }
   const c=2*Math.sqrt(kk)*dd;
   b.vel.x+=((tx-b.pos.x)*kk-b.vel.x*c)*dt;b.vel.y+=((ty-b.pos.y)*kk-b.vel.y*c)*dt;
@@ -242,7 +229,7 @@ function frame(){
   b.root.position.copy(b.pos);
   b.tilt.rotation.z=s.lean*leanA;
   b.tilt.rotation.x=.05*leanA;
-  b.spin.rotation.y=turn*Math.PI*2;
+  b.setTurn(turn);
   b.tilt.position.y=Math.sin(T*(i===2?.45:.7)+i)*(i===2?.02:.035)*(1-fin);
   b.halo.material.opacity=fs>.02?.55*fin:(lp>0&&lp<1?.95:0)*cl(1-Math.abs(b.pos.y-Y)/6);
   b.root.visible=b.pos.y>-7.6&&b.pos.y<8.8;
