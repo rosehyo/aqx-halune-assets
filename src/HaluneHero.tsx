@@ -7,6 +7,8 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // Assets live in the public repo rosehyo/aqx-halune-assets.
 
 const BASE = "https://cdn.jsdelivr.net/gh/rosehyo/aqx-halune-assets@main/halune/"
+const STILL = "https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp"
+const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 const CSS = `
 .hlh{--bg:#101010;--amber:#AF9471;--ivory:#DCD5C7;--mist:#F3F0E9;--mute:#b3ab9e;position:relative;width:100%;height:230vh;background:var(--bg);color:var(--ivory);font:300 16px/1.75 'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased}
@@ -26,11 +28,13 @@ const CSS = `
 .hlh .refr .back{color:#e0b47a;opacity:.55}
 .hlh .glint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;clip-path:inset(50% 50% 50% 50%)}
 .hlh .stand{position:absolute;left:var(--bx,64%);bottom:6vh;transform:translateX(-50%);transform-style:preserve-3d;will-change:transform}
-.hlh .bottle{position:absolute;aspect-ratio:418/736;height:min(66vh,620px);left:50%;bottom:0;transform:translateX(-50%)}
+.hlh{--bh:min(66vh,620px)}
+.hlh .bottle{position:absolute;aspect-ratio:360/573;height:calc(var(--bh) / .76);left:50%;bottom:calc(var(--bh) * .13);transform:translateX(-42.5%)}
+.hlh .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-size:160px 160px}
 .hlh .bottle img{position:absolute;inset:0;width:100%;height:100%}
 .hlh .bottle .dim{filter:brightness(.12) saturate(.6)}
 .hlh .bottle .lit{-webkit-mask-image:linear-gradient(100deg,#000 calc(var(--l,1)*160% - 60%),transparent calc(var(--l,1)*160% - 30%));mask-image:linear-gradient(100deg,#000 calc(var(--l,1)*160% - 60%),transparent calc(var(--l,1)*160% - 30%))}
-.hlh .plinth{position:absolute;left:50%;bottom:calc(-1 * min(66vh,620px) * .2);width:calc(min(66vh,620px) * 1.33);transform:translateX(-50%);-webkit-mask-image:radial-gradient(60% 70% at 50% 40%,#000 55%,transparent 75%);mask-image:radial-gradient(60% 70% at 50% 40%,#000 55%,transparent 75%)}
+.hlh .plinth{position:absolute;left:50%;bottom:calc(-1 * var(--bh) * .2);width:calc(var(--bh) * 1.33);transform:translateX(-50%);-webkit-mask-image:radial-gradient(60% 70% at 50% 40%,#000 55%,transparent 75%);mask-image:radial-gradient(60% 70% at 50% 40%,#000 55%,transparent 75%)}
 .hlh .copy{position:absolute;left:clamp(20px,4.5vw,64px);bottom:clamp(48px,10vh,110px);max-width:540px;will-change:transform}
 .hlh h1{position:relative;margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(54px,7.4vw,118px);line-height:.92}
 .hlh h1 span{display:block}
@@ -47,8 +51,7 @@ const CSS = `
 .hlh{height:auto}.hlh .pin{position:relative;height:100svh}
 .hlh .back{font-size:44vw;top:36%}
 .hlh .stand{left:50%;bottom:40vh}
-.hlh .bottle{height:40vh}
-.hlh .plinth{bottom:calc(-40vh * .2);width:calc(40vh * 1.33)}
+.hlh{--bh:40vh}
 .hlh .copy{bottom:40px;right:20px}
 .hlh .side{display:none}}
 @media(prefers-reduced-motion:reduce){.hlh .dust{display:none}}
@@ -86,7 +89,7 @@ export default function HaluneHero(props: Props) {
         const pin = (n: HTMLElement) => { const r = n.getBoundingClientRect(); return cl(-r.top / (r.height - VH())) }
         const vis = (n: HTMLElement) => { const r = n.getBoundingClientRect(); return r.bottom > -100 && r.top < VH() + 100 }
         const desk = () => window.innerWidth > 760
-        const G = { l: 0.024, r: 0.024, t: 0.315, b: 0.014 }
+        const G = { l: 0.084, r: 0.234, t: 0.386, b: 0.082 }
         const clipTo = (layer: HTMLElement, bottle: HTMLElement, stage: HTMLElement) => {
             const b = bottle.getBoundingClientRect(), s = stage.getBoundingClientRect()
             const t = b.top - s.top + b.height * G.t, l = b.left - s.left + b.width * G.l, r = s.right - b.right + b.width * G.r, bo = s.bottom - b.bottom + b.height * G.b
@@ -125,7 +128,7 @@ export default function HaluneHero(props: Props) {
                 const shift = -8 + hp * -34 + dx * -3 + "vw"
                 hBack.style.transform = "translate(" + shift + ",-62%)"
                 hRefrT.style.transform = "translate(calc(" + shift + " + 1.5vw),-62%) scaleX(1.12)"
-                hStand.style.transform = "translateX(-50%) translate3d(" + dx * 18 + "px," + (dy * 10 + hp * -6) + "vh," + hp * 260 + "px) rotateY(" + (dx * -8 - hp * 14) + "deg)"
+                hStand.style.transform = "translateX(-50%) translate3d(" + dx * 18 + "px," + (dy * 10 + hp * -6) + "vh," + hp * 260 + "px)"
                 hBottle.style.filter = "brightness(" + (0.55 + le * 0.45 + Math.max(0, 0.15 - Math.abs(dx)) * 0.6) + ")"
                 clipTo(hRefr, hBottle, hs); clipTo(hGlint, hBottle, hs)
                 hGlint.style.background = "radial-gradient(28% 22% at " + sx * 100 + "% " + (30 + sy * 40) + "%,#fff3df55,transparent 70%)"
@@ -171,13 +174,14 @@ export default function HaluneHero(props: Props) {
                 <div className="stand">
                     <img className="plinth" src={BASE + "plinth.jpg"} alt="" />
                     <div className="bottle">
-                        <img className="dim" src={BASE + "b-aube.webp"} alt="" />
-                        <img className="lit" src={BASE + "b-aube.webp"} alt="HALUNE AUBE 향수병" />
+                        <img className="dim" src={STILL} alt="" />
+                        <img className="lit" src={STILL} alt="HALUNE AUBE 향수병" />
                     </div>
                 </div>
                 <div className="refr" aria-hidden="true"><div className="giant back">{word}</div></div>
                 <div className="glint" aria-hidden="true" />
                 <canvas className="dust" aria-hidden="true" />
+                <div className="grain" aria-hidden="true" style={{ backgroundImage: GRAIN }} />
                 <div className="copy">
                     <p className="t" style={{ color: "#AF9471", margin: "0 0 20px" }}>{eyebrow}</p>
                     <h1>

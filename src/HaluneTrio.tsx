@@ -7,6 +7,11 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // and the one facing you catches the light. On phones it becomes a snap carousel.
 
 const BASE = "https://cdn.jsdelivr.net/gh/rosehyo/aqx-halune-assets@main/halune/"
+const TURN = ["https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp", "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp", "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"]
+const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
+/* frame f (0..39) of an 8x5 turntable atlas, as a background-position */
+const pos = (f) => { f = ((Math.round(f) % 40) + 40) % 40; return ((f % 8) / 7) * 100 + "% " + (Math.floor(f / 8) / 4) * 100 + "%" }
+const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 const ITEMS = [
     { b: "b-aube.webp", name: "AUBE", hour: "Dawn", c: "#AF9471" },
     { b: "b-iris.webp", name: "IRIS", hour: "Afternoon", c: "#a88fc4" },
@@ -24,10 +29,14 @@ const CSS = `
 .hlt .spill{position:absolute;left:50%;bottom:8%;width:70vw;height:30vh;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,var(--spill,#AF9471) 0%,transparent 70%);opacity:.32;filter:blur(30px);transition:background .6s}
 .hlt .ring{position:absolute;left:50%;top:56%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
 .hlt .item{position:absolute;left:0;top:0;transform-style:preserve-3d}
-.hlt .bottle{position:absolute;aspect-ratio:418/736}
+.hlt{--bh:min(40vh,360px)}
+.hlt .bottle{position:absolute;aspect-ratio:360/573}
 .hlt .bottle img{position:absolute;inset:0;width:100%;height:100%}
-.hlt .item .bottle{height:min(50vh,460px);left:0;top:0;transform:translate(-50%,-62%)}
-.hlt .item .refl{position:absolute;left:0;top:0;height:min(50vh,460px);aspect-ratio:418/736;transform:translate(-50%,38%) scaleY(-1);opacity:.22;-webkit-mask-image:linear-gradient(0deg,#000,transparent 45%);mask-image:linear-gradient(0deg,#000,transparent 45%)}
+.hlt .fr{position:absolute;inset:0;background-repeat:no-repeat;background-size:800% 500%}
+.hlt .st{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%}
+.hlt .item .bottle{height:calc(var(--bh) / .76);left:0;top:0;transform:translate(-42.5%,-62.9%)}
+.hlt .item .refl{position:absolute;left:0;top:0;height:calc(var(--bh) / .76);aspect-ratio:360/573;transform:translate(-42.5%,20.7%) scaleY(-1);opacity:.2;-webkit-mask-image:linear-gradient(0deg,#000,transparent 40%);mask-image:linear-gradient(0deg,#000,transparent 40%)}
+.hlt .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-size:160px 160px}
 .hlt .cap{position:absolute;left:0;right:0;bottom:clamp(32px,7vh,72px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;padding:0 clamp(20px,4.5vw,64px)}
 .hlt .cap h3,.hlt .trm h3{margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(32px,4vw,56px);line-height:1.05;color:var(--mist)}
 .hlt .now{text-align:right}
@@ -43,7 +52,7 @@ const CSS = `
 .hlt .trm .row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;scrollbar-width:none;padding:0 15vw}.hlt .trm .row::-webkit-scrollbar{display:none}
 .hlt .trm .slot{flex:0 0 70vw;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:22px;transition:filter .5s,transform .5s}
 .hlt .trm .slot:not(.on){filter:brightness(.4) blur(1px);transform:scale(.9)}
-.hlt .trm .slot .bottle{position:relative;height:46svh}
+.hlt .trm .slot .bottle{position:relative;height:50svh}
 .hlt .trm .slot .t{color:var(--mist)}
 .hlt .trm .ctl{display:flex;justify-content:center;gap:8px;margin-top:28px}
 .hlt .trm .ctl button{width:48px;height:48px;background:none;border:1px solid #ffffff33;color:var(--ivory);font-size:18px;cursor:pointer}}
@@ -96,6 +105,11 @@ export default function HaluneTrio(props) {
                     const a = ((i * 120 + rot) * Math.PI) / 180, x = Math.sin(a) * R, z = Math.cos(a) * R, fr = Math.cos(a)
                     if (fr > best) { best = fr; front = i }
                     it.style.transform = "translate3d(" + x + "px,0," + (z - R) + "px)"
+                    /* the bottle shows the real angle it faces as it travels round; a sharp still when it faces us */
+                    const deg = (((i * 120 + rot) % 360) + 540) % 360 - 180
+                    const f = pos(-deg / 9), so = String(Math.max(0, 1 - Math.abs(deg) / 9))
+                    it.querySelectorAll(".fr").forEach((n) => { n.style.backgroundPosition = f })
+                    it.querySelectorAll(".st").forEach((n) => { n.style.opacity = so })
                     it.style.filter = "brightness(" + (0.25 + 0.75 * Math.max(0, fr) ** 2) + ") blur(" + (1 - fr) * 1.6 + "px)"
                     it.style.zIndex = String(Math.round(fr * 10 + 10))
                 })
@@ -127,12 +141,13 @@ export default function HaluneTrio(props) {
                         const st = still ? { transform: "translate3d(" + Math.sin(a) * R + "px,0," + (Math.cos(a) * R - R) + "px)", zIndex: Math.round(Math.cos(a) * 10 + 10) } : undefined
                         return (
                             <div key={i} className="item" style={st}>
-                                <div className="bottle"><img src={BASE + it.b} alt={it.name} /></div>
-                                <img className="refl" src={BASE + it.b} alt="" />
+                                <div className="bottle" role="img" aria-label={it.name}><div className="fr" style={{ backgroundImage: "url(" + TURN[i] + ")", backgroundPosition: pos(-i * 120 / 9) }} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")", opacity: i === 0 ? 1 : 0 }} /></div>
+                                <div className="refl" aria-hidden="true"><div className="fr" style={{ backgroundImage: "url(" + TURN[i] + ")", backgroundPosition: pos(-i * 120 / 9) }} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")", opacity: i === 0 ? 1 : 0 }} /></div>
                             </div>
                         )
                     })}
                 </div>
+                <div className="grain" aria-hidden="true" style={{ backgroundImage: GRAIN }} />
                 <div className="cap">
                     <h3>{line1}<br />{line2}</h3>
                     <div className="now"><span className="nmT"><span>AUBE<br />IRIS<br />NOIR</span></span><span className="t">Dawn</span></div>
@@ -143,7 +158,7 @@ export default function HaluneTrio(props) {
                 <div className="row" tabIndex={0}>
                     {ITEMS.map((it, i) => (
                         <div key={i} className={"slot" + (i === 0 ? " on" : "")}>
-                            <div className="bottle"><img src={BASE + it.b} alt={it.name + " 향수병"} /></div>
+                            <div className="bottle" style={{ aspectRatio: "360/573" }}><img src={STILL[i]} alt={it.name + " 향수병"} /></div>
                             <span className="t">{it.name} · {it.hour}</span>
                         </div>
                     ))}

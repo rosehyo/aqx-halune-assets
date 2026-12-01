@@ -14,6 +14,12 @@ const NOTES = [
     { bg: "note-base.jpg", alt: "연기가 피어오르는 그을린 나무", title: "What Remains", b: "b-noir.webp", name: "NOIR", t: "Base note · 시더우드 · 스모크", l1: "모든 것이 지나간 뒤에 남는 깊은 밤.", l2: "나무와 연기가 오래도록 남습니다." },
 ]
 const RAIL = ["Top", "Middle", "Base"]
+const TURN = ["https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp", "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp", "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"]
+const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
+/* frame f (0..39) of an 8x5 turntable atlas, as a background-position */
+const pos = (f) => { f = ((Math.round(f) % 40) + 40) % 40; return ((f % 8) / 7) * 100 + "% " + (Math.floor(f / 8) / 4) * 100 + "%" }
+const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
+
 
 const CSS = `
 .hln{--amber:#AF9471;--ivory:#DCD5C7;--mist:#F3F0E9;--mute:#b3ab9e;position:relative;width:100%;height:460vh;background:#101010;color:var(--ivory);font:300 16px/1.75 'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased}
@@ -31,10 +37,14 @@ const CSS = `
 .hln .refr{position:absolute;inset:0;pointer-events:none;clip-path:inset(50% 50% 50% 50%)}
 .hln .refr .giant{filter:url(#hln-refract);mix-blend-mode:screen;color:#ffe0b8;opacity:.6}
 .hln .glint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;clip-path:inset(50% 50% 50% 50%)}
-.hln .stand{position:absolute;left:66%;top:50%;transform:translate(-50%,-46%);height:min(64vh,600px);aspect-ratio:418/736;perspective:1200px}
-.hln .bottle{position:absolute;aspect-ratio:418/736}
+.hln{--bh:min(48vh,440px)}
+.hln .stand{position:absolute;left:66%;top:50%;transform:translate(-42.5%,-50%);height:calc(var(--bh) / .76);aspect-ratio:360/573}
+.hln .bottle{position:absolute;aspect-ratio:360/573}
 .hln .bottle img{position:absolute;inset:0;width:100%;height:100%}
-.hln .stand .bottle{inset:0;height:100%;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform}
+.hln .stand .bottle{inset:0;height:100%;will-change:transform,filter}
+.hln .fr{position:absolute;inset:0;background-repeat:no-repeat;background-size:800% 500%}
+.hln .st{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%}
+.hln .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-size:160px 160px}
 .hln .info{position:absolute;left:clamp(20px,4.5vw,64px);bottom:clamp(40px,9vh,96px);width:min(440px,40vw);height:140px}
 .hln .info .row{position:absolute;bottom:0;left:0;right:0}
 .hln .info .line{display:block;overflow:hidden}
@@ -56,7 +66,7 @@ const CSS = `
 .hln .nm .bgimg{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;will-change:transform}
 .hln .nm .shadeM{position:absolute;inset:0;background:linear-gradient(0deg,#101010f5 0%,#101010aa 42%,#10101040 100%)}
 .hln .nm .ttl{position:absolute;left:20px;top:14%;font-family:'Cormorant Garamond',serif;font-size:21vw;line-height:.85;color:#f3f0e9d9;white-space:normal;max-width:80%}
-.hln .nm .bottle{height:38svh;right:8%;top:22%}
+.hln .nm .bottle{height:46svh;right:4%;top:20%}
 .hln .nm .txt{position:absolute;left:20px;right:20px;bottom:40px}
 .hln .nm .txt .t{color:var(--amber);margin-bottom:12px}
 .hln .nm .txt p{margin:0;font-size:16px}}
@@ -84,7 +94,7 @@ export default function HaluneNotes(props) {
         const pin = (n) => { const r = n.getBoundingClientRect(); return cl(-r.top / (r.height - VH())) }
         const vis = (n) => { const r = n.getBoundingClientRect(); return r.bottom > -100 && r.top < VH() + 100 }
         const desk = () => window.innerWidth > 760
-        const G = { l: 0.024, r: 0.024, t: 0.315, b: 0.014 }
+        const G = { l: 0.084, r: 0.234, t: 0.386, b: 0.082 }
         const clipTo = (layer, bottle, stage) => {
             const b = bottle.getBoundingClientRect(), s = stage.getBoundingClientRect()
             const t = b.top - s.top + b.height * G.t, l = b.left - s.left + b.width * G.l, r = s.right - b.right + b.width * G.r, bo = s.bottom - b.bottom + b.height * G.b
@@ -122,11 +132,23 @@ export default function HaluneNotes(props) {
                         tel.style.transform = "translate(" + (j ? "calc(" + -rel * 6 + "vw + 1.2vw)" : -rel * 6 + "vw") + ",-50%)" + (j ? " scaleX(1.1)" : "")
                     })
                 })
+                /* each bottle turns through real photographed angles; at rest it shows a full-resolution still */
+                let turnAmt = 0
                 bottles.forEach((b, i) => {
-                    const rel = f - i, a = cl(rel * 180, -90, 90)
-                    b.style.transform = "rotateY(" + (Math.abs(rel) < 0.5 ? a : rel < 0 ? -90 : 90) + "deg) translateZ(" + -Math.abs(a) + "px)"
-                    b.style.visibility = Math.abs(rel) < 0.5 ? "visible" : "hidden"
+                    const rel = f - i, a = cl(rel * 180, -90, 90), on = Math.abs(rel) < 0.5
+                    b.style.visibility = on ? "visible" : "hidden"
+                    if (!on) return
+                    const fr = b.querySelector(".fr"), st = b.querySelector(".st")
+                    fr.style.backgroundPosition = pos(-a / 9)
+                    const so = cl(1 - Math.abs(a) / 9)
+                    st.style.opacity = String(so)
+                    const m = Math.abs(a) / 90
+                    turnAmt = m
+                    /* while it turns: a touch smaller, softer and dimmer, so the motion reads and the lower-resolution frames hide */
+                    b.style.transform = "scale(" + (1 - m * 0.08) + ")"
+                    b.style.filter = so > 0.99 ? "none" : "blur(" + Math.min(0.9, m * 1.6) + "px) brightness(" + (1 - m * 0.35) + ")"
                 })
+                nRefr.style.opacity = String(cl(1 - turnAmt * 5))
                 const cur = bottles[idx]
                 clipTo(nRefr, cur, nst); clipTo(nGlint, cur, nst)
                 nGlint.style.background = "radial-gradient(30% 24% at " + sx * 100 + "% " + (30 + sy * 40) + "%,#fff3df44,transparent 70%)"
@@ -163,9 +185,10 @@ export default function HaluneNotes(props) {
                 <div className="L bgs">{NOTES.map((n, i) => <img key={i} className={i === 0 ? "on" : ""} src={BASE + n.bg} alt="" />)}</div>
                 <div className="L shade" />
                 <div className="L titles" aria-hidden="true">{NOTES.map((n, i) => <div key={i} className="giant" style={i ? { visibility: still ? "hidden" : undefined } : undefined}>{split(n.title)}</div>)}</div>
-                <div className="stand">{NOTES.map((n, i) => <div key={i} className="bottle" style={i && still ? { visibility: "hidden" } : undefined}><img src={BASE + n.b} alt={n.name} /></div>)}</div>
+                <div className="stand">{NOTES.map((n, i) => <div key={i} className="bottle" role="img" aria-label={n.name + " 향수병"} style={i && still ? { visibility: "hidden" } : undefined}><div className="fr" style={{ backgroundImage: "url(" + TURN[i] + ")" }} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")" }} /></div>)}</div>
                 <div className="refr" aria-hidden="true">{NOTES.map((n, i) => <div key={i} className="giant">{split(n.title)}</div>)}</div>
                 <div className="glint" aria-hidden="true" />
+                <div className="grain" aria-hidden="true" style={{ backgroundImage: GRAIN }} />
                 <div className="info">{NOTES.map((n, i) => (
                     <div key={i} className="row" style={i && still ? { visibility: "hidden" } : undefined}>
                         <span className="line t"><span>{n.t}</span></span>
@@ -180,7 +203,7 @@ export default function HaluneNotes(props) {
                     <img className="bgimg" src={BASE + n.bg} alt={n.alt} />
                     <div className="shadeM" />
                     <div className="ttl">{n.title}</div>
-                    <div className="bottle"><img src={BASE + n.b} alt={n.name + " 향수병"} /></div>
+                    <div className="bottle"><img src={STILL[i]} alt={n.name + " 향수병"} /></div>
                     <div className="txt"><p className="t">{n.t}</p><p>{n.l1} {n.l2}</p></div>
                 </div>
             ))}
