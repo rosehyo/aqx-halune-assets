@@ -122,8 +122,9 @@ const bottles=S.map(s=>makeBottle(s.turnSrc,s.halo));
 
 /* a photographed travertine plinth the three bottles settle onto in the finale */
 const SLAB_AR=2400/542,BASE_Y=-1.04;
-const slabT=TL.load(SLAB_SRC);slabT.colorSpace=THREE.SRGBColorSpace;slabT.anisotropy=4;
-const slab=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:slabT,transparent:true,toneMapped:false,fog:false,depthWrite:false,color:0xd9d1c6,opacity:0}));
+const SLAB_K=.52;const slabT=TL.load(SLAB_SRC);slabT.colorSpace=THREE.SRGBColorSpace;slabT.anisotropy=4;slabT.repeat.set(1,SLAB_K);slabT.offset.set(0,1-SLAB_K);
+const slabA=canvasTex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff');gr.addColorStop(.45,'#fff');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,h)});slabA.colorSpace=THREE.NoColorSpace;
+const slab=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:slabT,transparent:true,toneMapped:false,fog:false,depthWrite:false,color:0xc4bbb0,opacity:0,alphaMap:slabA}));
 slab.renderOrder=0;slab.position.z=-.06;scene.add(slab);
 const shadowT=canvasTex(256,64,(g,w,h)=>{g.scale(1,h/w);const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'rgba(0,0,0,.75)');gr.addColorStop(.5,'rgba(0,0,0,.3)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)});
 const shadows=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.34),new THREE.MeshBasicMaterial({map:shadowT,transparent:true,depthWrite:false,fog:false,opacity:0}));m.renderOrder=1;m.position.z=-.03;scene.add(m);return m});
@@ -210,7 +211,7 @@ function frame(){
  const zSolo=small?13.5:8.4,zRow=small?20:11.8;
  const push=smooth((fs-.45)/.55);
  cam.position.z=mix(zSolo,zRow,fin)-push*(small?1.6:1.1);
- cam.position.x=Math.sin(T*.12)*.2*(1-fin);cam.position.y=.15-Math.sin(T*.09)*.12*(1-fin)+fin*.1;cam.lookAt(0,-.1-.25*fin,0);
+ cam.position.x=Math.sin(T*.12)*.2*(1-fin);cam.position.y=.15-Math.sin(T*.09)*.12*(1-fin)+fin*.1;cam.lookAt(0,-.1-.6*fin,0);
 
  /* bottles */
  const rowX=small?1.45:2.3;
@@ -241,7 +242,7 @@ function frame(){
 
  /* finale: slab, a single sweep of light across all three, one wide glow, then the line */
  const slabIn=sine((fs-.24)/.18);
- const SW=rowX*2+2.7,SH=SW/SLAB_AR;slab.scale.set(SW,SH,1);slab.position.y=BASE_Y+.06*SH-SH/2-(1-slabIn)*.35;slab.material.opacity=slabIn;slab.visible=slabIn>.002;
+ const SW=rowX*2+2.7,SH=SW/SLAB_AR,SHk=SH*SLAB_K;slab.scale.set(SW,SHk,1);slab.position.y=BASE_Y+.06*SH-SHk/2-(1-slabIn)*.35;slab.material.opacity=slabIn;slab.visible=slabIn>.002;
  shadows.forEach((m,i)=>{const b=bottles[i];m.position.set(b.pos.x,BASE_Y+.06*SH+.02,-.03);m.material.opacity=slabIn*cl(1-Math.abs(b.pos.y)/1.2)*.9;m.visible=m.material.opacity>.01});
  const sw=cl((fs-.38)/.2);sweep.material.opacity=Math.sin(sw*Math.PI)*.55;sweep.position.x=mix(-5,5,sine(sw));sweep.position.y=-.3;
  wide.material.opacity=sine((fs-.42)/.2)*.5;
