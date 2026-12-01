@@ -122,7 +122,7 @@ const bottles=S.map(s=>makeBottle(s.turnSrc,s.halo));
 /* a long stone slab the three bottles settle onto in the finale */
 const stoneT=tex('stone.jpg');stoneT.wrapS=THREE.RepeatWrapping;
 const slab=new THREE.Mesh(new RoundedBoxGeometry(8.6,.32,1.6,3,.04),new THREE.MeshStandardMaterial({map:stoneT,roughness:.8,color:0x4a423b,fog:false}));
-slab.position.set(0,-1.62,-.1);slab.scale.set(.001,1,1);scene.add(slab);
+slab.position.set(0,-1.2,-.1);slab.scale.set(.001,1,1);scene.add(slab);
 const sweepT=canvasTex(256,512,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,h/2);gr.addColorStop(0,'rgba(255,230,190,.9)');gr.addColorStop(.6,'rgba(255,220,170,.2)');gr.addColorStop(1,'rgba(255,220,170,0)');g.setTransform(w/h,0,0,1,w/2*(1-w/h),0);g.fillStyle=gr;g.fillRect(0,0,h,h)});
 const sweep=new THREE.Mesh(new THREE.PlaneGeometry(1.6,4.2),new THREE.MeshBasicMaterial({map:sweepT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,fog:false}));sweep.position.z=.7;scene.add(sweep);
 const wide=new THREE.Mesh(new THREE.PlaneGeometry(12,5),new THREE.MeshBasicMaterial({map:haloT,color:0xffc890,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,fog:false}));wide.position.set(0,-.3,-2.2);scene.add(wide);
@@ -221,7 +221,7 @@ function frame(){
   }else{
    /* finale: each bottle descends from above, a beat apart, and settles without bounce */
    const d=sine((fs-i*.06)/.26);
-   tx=(i-1)*rowX;ty=mix(9,-.38,d);leanA=0;turn=1;kk=5;
+   tx=(i-1)*rowX;ty=mix(9,0,d);leanA=0;turn=1;kk=5;
   }
   const c=2*Math.sqrt(kk)*dd;
   b.vel.x+=((tx-b.pos.x)*kk-b.vel.x*c)*dt;b.vel.y+=((ty-b.pos.y)*kk-b.vel.y*c)*dt;
