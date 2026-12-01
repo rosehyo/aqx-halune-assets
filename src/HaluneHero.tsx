@@ -131,7 +131,7 @@ export default function HaluneHero(props: Props) {
                                 const fn = Math.round(tf); setF(fA, fn); setF(fD, fn)
                 /* depth of field: the backdrop and plinth soften as we move in */
                 const dof = hp * 7
-                hBack.style.filter = "blur(" + dof + "px)"; smoke.style.filter = "blur(" + dof * 0.6 + "px)"; plinth.style.filter = "blur(" + hp * 2.2 + "px) brightness(" + (1 - hp * 0.25) + ")"
+                hBack.style.filter = "blur(" + dof + "px)"; smoke.style.filter = "blur(" + dof * 0.6 + "px)"; plinth.style.filter = "blur(" + hp * 0.8 + "px) brightness(" + (1 - hp * 0.25) + ")"
                 hRefr.style.opacity = String(Math.max(0, 1 - Math.abs(tf) * 0.9) * (1 - hp * 0.6))
                 const shift = -8 + hp * -34 + dx * -3 + "vw"
                 hBack.style.transform = "translate(" + shift + ",-62%)"
