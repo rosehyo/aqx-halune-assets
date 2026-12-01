@@ -16,8 +16,10 @@ const NOTES = [
 const RAIL = ["Top", "Middle", "Base"]
 const TURN = ["https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp", "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp", "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"]
 const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
-/* frame f (0..39) of an 8x5 turntable atlas, as a background-position */
-const pos = (f) => { f = ((Math.round(f) % 40) + 40) % 40; return ((f % 8) / 7) * 100 + "% " + (Math.floor(f / 8) / 4) * 100 + "%" }
+const TURN2 = [["https://framerusercontent.com/images/RXohTuDQuwx7qtpb6Mk5rFEMJg.webp", "https://framerusercontent.com/images/NMrEViFN39Ods5o4jEczdgsbZ8.webp"], ["https://framerusercontent.com/images/qSXT1ETEmNwRq5IVTXAvhWDyM.webp", "https://framerusercontent.com/images/75Zumle2hJ2BJZI7S9XN6lXKuXk.webp"], ["https://framerusercontent.com/images/8DOeYlQ50TQm8G9kBGKn3n3yIA.webp", "https://framerusercontent.com/images/yjLxxmOFCO9eufmGiNEZisMXAHQ.webp"]]
+/* frame f (0..39) of bottle i: 2K-upscaled turntable split over two 5x4 atlases */
+const frStyle = (i, f) => { f = ((Math.round(f) % 40) + 40) % 40; const j = f % 20; return { backgroundImage: "url(" + TURN2[i][f < 20 ? 0 : 1] + ")", backgroundPosition: ((j % 5) / 4) * 100 + "% " + (Math.floor(j / 5) / 3) * 100 + "%" } }
+const setFr = (el, i, f) => { const s = frStyle(i, f); if (el.style.backgroundImage !== s.backgroundImage) el.style.backgroundImage = s.backgroundImage; el.style.backgroundPosition = s.backgroundPosition }
 const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 
@@ -42,7 +44,7 @@ const CSS = `
 .hln .bottle{position:absolute;aspect-ratio:360/573}
 .hln .bottle img{position:absolute;inset:0;width:100%;height:100%}
 .hln .stand .bottle{inset:0;height:100%;will-change:transform,filter}
-.hln .fr{position:absolute;inset:0;background-repeat:no-repeat;background-size:800% 500%}
+.hln .fr{position:absolute;inset:0;background-repeat:no-repeat;background-size:500% 400%}
 .hln .st{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%}
 .hln .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-size:160px 160px}
 .hln .info{position:absolute;left:clamp(20px,4.5vw,64px);bottom:clamp(40px,9vh,96px);width:min(440px,40vw);height:140px}
@@ -139,7 +141,7 @@ export default function HaluneNotes(props) {
                     b.style.visibility = on ? "visible" : "hidden"
                     if (!on) return
                     const fr = b.querySelector(".fr"), st = b.querySelector(".st")
-                    fr.style.backgroundPosition = pos(-a / 9)
+                    setFr(fr, i, -a / 9)
                     const so = cl(1 - Math.abs(a) / 9)
                     st.style.opacity = String(so)
                     const m = Math.abs(a) / 90
@@ -185,7 +187,7 @@ export default function HaluneNotes(props) {
                 <div className="L bgs">{NOTES.map((n, i) => <img key={i} className={i === 0 ? "on" : ""} src={BASE + n.bg} alt="" />)}</div>
                 <div className="L shade" />
                 <div className="L titles" aria-hidden="true">{NOTES.map((n, i) => <div key={i} className="giant" style={i ? { visibility: still ? "hidden" : undefined } : undefined}>{split(n.title)}</div>)}</div>
-                <div className="stand">{NOTES.map((n, i) => <div key={i} className="bottle" role="img" aria-label={n.name + " 향수병"} style={i && still ? { visibility: "hidden" } : undefined}><div className="fr" style={{ backgroundImage: "url(" + TURN[i] + ")" }} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")" }} /></div>)}</div>
+                <div className="stand">{NOTES.map((n, i) => <div key={i} className="bottle" role="img" aria-label={n.name + " 향수병"} style={i && still ? { visibility: "hidden" } : undefined}><div className="fr" style={frStyle(i, 0)} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")" }} /></div>)}</div>
                 <div className="refr" aria-hidden="true">{NOTES.map((n, i) => <div key={i} className="giant">{split(n.title)}</div>)}</div>
                 <div className="glint" aria-hidden="true" />
                 <div className="grain" aria-hidden="true" style={{ backgroundImage: GRAIN }} />

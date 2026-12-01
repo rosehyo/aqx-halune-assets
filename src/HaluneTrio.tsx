@@ -9,8 +9,10 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 const BASE = "https://cdn.jsdelivr.net/gh/rosehyo/aqx-halune-assets@main/halune/"
 const TURN = ["https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp", "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp", "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"]
 const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
-/* frame f (0..39) of an 8x5 turntable atlas, as a background-position */
-const pos = (f) => { f = ((Math.round(f) % 40) + 40) % 40; return ((f % 8) / 7) * 100 + "% " + (Math.floor(f / 8) / 4) * 100 + "%" }
+const TURN2 = [["https://framerusercontent.com/images/RXohTuDQuwx7qtpb6Mk5rFEMJg.webp", "https://framerusercontent.com/images/NMrEViFN39Ods5o4jEczdgsbZ8.webp"], ["https://framerusercontent.com/images/qSXT1ETEmNwRq5IVTXAvhWDyM.webp", "https://framerusercontent.com/images/75Zumle2hJ2BJZI7S9XN6lXKuXk.webp"], ["https://framerusercontent.com/images/8DOeYlQ50TQm8G9kBGKn3n3yIA.webp", "https://framerusercontent.com/images/yjLxxmOFCO9eufmGiNEZisMXAHQ.webp"]]
+/* frame f (0..39) of bottle i: 2K-upscaled turntable split over two 5x4 atlases */
+const frStyle = (i, f) => { f = ((Math.round(f) % 40) + 40) % 40; const j = f % 20; return { backgroundImage: "url(" + TURN2[i][f < 20 ? 0 : 1] + ")", backgroundPosition: ((j % 5) / 4) * 100 + "% " + (Math.floor(j / 5) / 3) * 100 + "%" } }
+const setFr = (el, i, f) => { const s = frStyle(i, f); if (el.style.backgroundImage !== s.backgroundImage) el.style.backgroundImage = s.backgroundImage; el.style.backgroundPosition = s.backgroundPosition }
 const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 const ITEMS = [
     { b: "b-aube.webp", name: "AUBE", hour: "Dawn", c: "#AF9471" },
@@ -32,7 +34,7 @@ const CSS = `
 .hlt{--bh:min(40vh,360px)}
 .hlt .bottle{position:absolute;aspect-ratio:360/573}
 .hlt .bottle img{position:absolute;inset:0;width:100%;height:100%}
-.hlt .fr{position:absolute;inset:0;background-repeat:no-repeat;background-size:800% 500%}
+.hlt .fr{position:absolute;inset:0;background-repeat:no-repeat;background-size:500% 400%}
 .hlt .st{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%}
 .hlt .item .bottle{height:calc(var(--bh) / .76);left:0;top:0;transform:translate(-42.5%,-62.9%)}
 .hlt .item .refl{position:absolute;left:0;top:0;height:calc(var(--bh) / .76);aspect-ratio:360/573;transform:translate(-42.5%,20.7%) scaleY(-1);opacity:.2;-webkit-mask-image:linear-gradient(0deg,#000,transparent 40%);mask-image:linear-gradient(0deg,#000,transparent 40%)}
@@ -107,8 +109,8 @@ export default function HaluneTrio(props) {
                     it.style.transform = "translate3d(" + x + "px,0," + (z - R) + "px)"
                     /* the bottle shows the real angle it faces as it travels round; a sharp still when it faces us */
                     const deg = (((i * 120 + rot) % 360) + 540) % 360 - 180
-                    const f = pos(-deg / 9), so = String(Math.max(0, 1 - Math.abs(deg) / 9))
-                    it.querySelectorAll(".fr").forEach((n) => { n.style.backgroundPosition = f })
+                    const so = String(Math.max(0, 1 - Math.abs(deg) / 9))
+                    it.querySelectorAll(".fr").forEach((n) => setFr(n, i, -deg / 9))
                     it.querySelectorAll(".st").forEach((n) => { n.style.opacity = so })
                     it.style.filter = "brightness(" + (0.25 + 0.75 * Math.max(0, fr) ** 2) + ") blur(" + (1 - fr) * 1.6 + "px)"
                     it.style.zIndex = String(Math.round(fr * 10 + 10))
@@ -141,8 +143,8 @@ export default function HaluneTrio(props) {
                         const st = still ? { transform: "translate3d(" + Math.sin(a) * R + "px,0," + (Math.cos(a) * R - R) + "px)", zIndex: Math.round(Math.cos(a) * 10 + 10) } : undefined
                         return (
                             <div key={i} className="item" style={st}>
-                                <div className="bottle" role="img" aria-label={it.name}><div className="fr" style={{ backgroundImage: "url(" + TURN[i] + ")", backgroundPosition: pos(-i * 120 / 9) }} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")", opacity: i === 0 ? 1 : 0 }} /></div>
-                                <div className="refl" aria-hidden="true"><div className="fr" style={{ backgroundImage: "url(" + TURN[i] + ")", backgroundPosition: pos(-i * 120 / 9) }} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")", opacity: i === 0 ? 1 : 0 }} /></div>
+                                <div className="bottle" role="img" aria-label={it.name}><div className="fr" style={frStyle(i, -i * 120 / 9)} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")", opacity: i === 0 ? 1 : 0 }} /></div>
+                                <div className="refl" aria-hidden="true"><div className="fr" style={frStyle(i, -i * 120 / 9)} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")", opacity: i === 0 ? 1 : 0 }} /></div>
                             </div>
                         )
                     })}
