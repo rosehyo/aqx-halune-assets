@@ -16,7 +16,7 @@ const CSS = `
 .hlh a{color:inherit;text-decoration:none}
 .hlh .t{font-family:'Tenor Sans',sans-serif;letter-spacing:.3em;font-size:12px;text-transform:uppercase}
 .hlh .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
-.hlh .media{position:absolute;inset:-3%;transform-origin:var(--ox) 60%;will-change:transform}
+.hlh .media{position:absolute;inset:-3%;transform-origin:var(--ox) 52%;will-change:transform}
 .hlh .media img,.hlh .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox) 50%;display:block;user-select:none;-webkit-user-drag:none}
 .hlh .media video{opacity:0;transition:opacity 1s ease}
 .hlh .media video.on{opacity:1;transition:none}
