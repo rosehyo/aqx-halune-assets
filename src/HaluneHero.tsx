@@ -128,8 +128,8 @@ export default function HaluneHero(props: Props) {
                 hs.style.setProperty("--l", String(le))
                 hp += ((desk() ? pin(el) : 0) - hp) * 0.1
                 const dx = sx - 0.5, dy = sy - 0.5
-                media.style.transform = "translate3d(" + dx * -14 + "px," + dy * -8 + "px,0) scale(" + (1 + ez(hp) * 0.24) + ")"
-                shade.style.opacity = String(Math.max(cover, seg(hp, 0.5, 0.98) * 0.94))
+                media.style.transform = "translate3d(" + dx * -14 + "px," + dy * -8 + "px,0) scale(" + (1 + Math.pow(hp, 0.85) * 0.36) + ")"
+                shade.style.opacity = String(Math.max(cover, seg(hp, 0.58, 0.98) * 0.94))
                 copy.style.transform = "translate3d(0," + hp * -22 + "vh,0)"
                 copy.style.opacity = String(1 - seg(hp, 0.3, 0.7))
                 cx.clearRect(0, 0, cv.width, cv.height)
