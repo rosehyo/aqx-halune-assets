@@ -45,14 +45,14 @@ export default function HaluneCursor(props) {
         setFine(window.matchMedia("(hover:hover) and (pointer:fine)").matches)
     }, [canvas])
 
-    // the nav turns dark-on-light while a light section (data on the canvas: id "manifesto") sits under it
+    // the nav turns dark-on-light while a light section (ids on the canvas: "manifesto", "atelier") sits under it
     useEffect(() => {
         if (canvas || typeof window === "undefined") return
         let raf = 0, on = false
         const check = () => {
             raf = 0
             let light = false
-            document.querySelectorAll('[id="manifesto"]').forEach((m) => {
+            document.querySelectorAll('[id="manifesto"],[id="atelier"]').forEach((m) => {
                 const r = m.getBoundingClientRect()
                 if (r.height > 0 && r.top < 56 && r.bottom > 36) light = true
             })
