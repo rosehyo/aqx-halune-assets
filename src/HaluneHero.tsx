@@ -98,7 +98,10 @@ export default function HaluneHero(props: Props) {
         const toFade = () => { if (mode === "wait") { mode = "fade"; tFade = performance.now() } }
         const onPlaying = () => { if (mode === "wait") { mode = "film"; vid.classList.add("on") } }
         const onEnded = () => { if (mode === "film") { mode = "done"; vid.classList.remove("on") } }
-        if (!RM) {
+        const saveData = !!((navigator as any).connection && (navigator as any).connection.saveData)
+        if (saveData) toFade()
+        else if (!RM) {
+            vid.src = FILM
             vid.addEventListener("playing", onPlaying)
             vid.addEventListener("ended", onEnded)
             vid.addEventListener("error", toFade)
@@ -164,7 +167,7 @@ export default function HaluneHero(props: Props) {
             <div className="pin" style={{ ["--l" as any]: still ? 1 : 0 } as any}>
                 <div className="media">
                     <img src={STILL} alt="빛줄기 아래 트래버틴 석판 위에 놓인 HALUNE AUBE 향수병" />
-                    <video src={FILM} muted playsInline preload="auto" aria-hidden="true" />
+                    <video muted playsInline preload="auto" aria-hidden="true" />
                 </div>
                 <div className="shade" style={{ opacity: still ? 0 : 1 }} />
                 <div className="scrim" />

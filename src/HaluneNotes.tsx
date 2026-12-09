@@ -14,7 +14,6 @@ const NOTES = [
     { bg: "note-base.jpg", alt: "연기가 피어오르는 그을린 나무", title: "What Remains", b: "b-noir.webp", name: "NOIR", t: "Base note · 시더우드 · 스모크", l1: "모든 것이 지나간 뒤에 남는 깊은 밤.", l2: "나무와 연기가 오래도록 남습니다." },
 ]
 const RAIL = ["Top", "Middle", "Base"]
-const TURN = ["https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp", "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp", "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"]
 const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
 const TURN2 = [["https://framerusercontent.com/images/RXohTuDQuwx7qtpb6Mk5rFEMJg.webp", "https://framerusercontent.com/images/NMrEViFN39Ods5o4jEczdgsbZ8.webp"], ["https://framerusercontent.com/images/qSXT1ETEmNwRq5IVTXAvhWDyM.webp", "https://framerusercontent.com/images/75Zumle2hJ2BJZI7S9XN6lXKuXk.webp"], ["https://framerusercontent.com/images/8DOeYlQ50TQm8G9kBGKn3n3yIA.webp", "https://framerusercontent.com/images/yjLxxmOFCO9eufmGiNEZisMXAHQ.webp"]]
 /* frame f (0..39) of bottle i: 2K-upscaled turntable split over two 5x4 atlases */
@@ -61,6 +60,7 @@ const CSS = `
 .hln .count{position:absolute;right:clamp(20px,4.5vw,64px);bottom:clamp(40px,9vh,96px);font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--mute)}
 .hln .count b{font-weight:300;color:var(--mist)}
 .hln .nm{display:none}
+.hln:not(.live) .fr,.hln:not(.live) .st{background-image:none!important}
 .hln.still{height:900px}.hln.still .pin{position:relative;height:900px}
 @media(max-width:760px){
 .hln{height:auto}.hln .pin{display:none}
@@ -102,6 +102,9 @@ export default function HaluneNotes(props) {
             const t = b.top - s.top + b.height * G.t, l = b.left - s.left + b.width * G.l, r = s.right - b.right + b.width * G.r, bo = s.bottom - b.bottom + b.height * G.b
             layer.style.clipPath = "inset(" + t + "px " + r + "px " + bo + "px " + l + "px round " + b.width * 0.09 + "px)"
         }
+        /* load the bottle images only when the section is about to scroll into view */
+        const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { el.classList.add("live"); io.disconnect() } }, { rootMargin: "150% 0px" })
+        io.observe(el)
         let px = 0.5, py = 0.5, sx = 0.5, sy = 0.5
         const onMove = (e) => { px = e.clientX / window.innerWidth; py = e.clientY / window.innerHeight }
         window.addEventListener("pointermove", onMove)
@@ -173,11 +176,11 @@ export default function HaluneNotes(props) {
             raf = requestAnimationFrame(frame)
         }
         raf = requestAnimationFrame(frame)
-        return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", onMove) }
+        return () => { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener("pointermove", onMove) }
     }, [still])
 
     return (
-        <section ref={root} className={"hln" + (still ? " still" : "")} aria-label="향 노트" style={style}>
+        <section ref={root} className={"hln" + (still ? " still live" : "")} aria-label="향 노트" style={style}>
             <style>{CSS}</style>
             <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
                 <filter id="hln-refract" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence id="hln-rt" type="fractalNoise" baseFrequency="0.002 0.02" numOctaves={1} seed={7} result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale={16} xChannelSelector="R" yChannelSelector="G" /></filter>
@@ -202,10 +205,10 @@ export default function HaluneNotes(props) {
             </div>
             {NOTES.map((n, i) => (
                 <div key={i} className="nm">
-                    <img className="bgimg" src={BASE + n.bg} alt={n.alt} />
+                    <img className="bgimg" src={BASE + n.bg} alt={n.alt} loading="lazy" decoding="async" />
                     <div className="shadeM" />
                     <div className="ttl">{n.title}</div>
-                    <div className="bottle"><img src={STILL[i]} alt={n.name + " 향수병"} /></div>
+                    <div className="bottle"><img src={STILL[i]} alt={n.name + " 향수병"} loading="lazy" decoding="async" /></div>
                     <div className="txt"><p className="t">{n.t}</p><p>{n.l1} {n.l2}</p></div>
                 </div>
             ))}

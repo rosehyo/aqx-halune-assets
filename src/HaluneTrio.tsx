@@ -7,7 +7,6 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // and the one facing you catches the light. On phones it becomes a snap carousel.
 
 const BASE = "https://cdn.jsdelivr.net/gh/rosehyo/aqx-halune-assets@main/halune/"
-const TURN = ["https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp", "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp", "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"]
 const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
 const TURN2 = [["https://framerusercontent.com/images/RXohTuDQuwx7qtpb6Mk5rFEMJg.webp", "https://framerusercontent.com/images/NMrEViFN39Ods5o4jEczdgsbZ8.webp"], ["https://framerusercontent.com/images/qSXT1ETEmNwRq5IVTXAvhWDyM.webp", "https://framerusercontent.com/images/75Zumle2hJ2BJZI7S9XN6lXKuXk.webp"], ["https://framerusercontent.com/images/8DOeYlQ50TQm8G9kBGKn3n3yIA.webp", "https://framerusercontent.com/images/yjLxxmOFCO9eufmGiNEZisMXAHQ.webp"]]
 /* frame f (0..39) of bottle i: 2K-upscaled turntable split over two 5x4 atlases */
@@ -46,6 +45,7 @@ const CSS = `
 .hlt .now .nmT span{display:block;transition:transform .8s cubic-bezier(.7,0,.2,1)}
 .hlt .now .t{color:var(--mute)}
 .hlt .trm{display:none}
+.hlt:not(.live) .fr,.hlt:not(.live) .st{background-image:none!important}
 .hlt.still{height:900px}.hlt.still .pin{position:relative;height:900px}
 @media(max-width:760px){
 .hlt{height:auto}.hlt .pin{display:none}
@@ -97,6 +97,9 @@ export default function HaluneTrio(props) {
         prev.addEventListener("click", onPrev); next.addEventListener("click", onNext)
         const onKey = (e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1) }
         row.addEventListener("keydown", onKey)
+        /* load the bottle images only when the section is about to scroll into view */
+        const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { el.classList.add("live"); io.disconnect() } }, { rootMargin: "150% 0px" })
+        io.observe(el)
         let raf = 0
         const frame = () => {
             if (desk() && vis(el)) {
@@ -125,6 +128,7 @@ export default function HaluneTrio(props) {
         raf = requestAnimationFrame(frame)
         return () => {
             cancelAnimationFrame(raf)
+            io.disconnect()
             row.removeEventListener("scroll", onScroll); row.removeEventListener("keydown", onKey)
             prev.removeEventListener("click", onPrev); next.removeEventListener("click", onNext)
         }
@@ -132,7 +136,7 @@ export default function HaluneTrio(props) {
 
     const R = 300
     return (
-        <section ref={root} className={"hlt" + (still ? " still" : "")} aria-label="One form, three hours of light" style={style}>
+        <section ref={root} className={"hlt" + (still ? " still live" : "")} aria-label="One form, three hours of light" style={style}>
             <style>{CSS}</style>
             <div className="pin">
                 <div className="giant marq" aria-hidden="true">ONE FORM · THREE HOURS OF LIGHT · ONE FORM · THREE HOURS OF LIGHT ·</div>
@@ -160,7 +164,7 @@ export default function HaluneTrio(props) {
                 <div className="row" tabIndex={0}>
                     {ITEMS.map((it, i) => (
                         <div key={i} className={"slot" + (i === 0 ? " on" : "")}>
-                            <div className="bottle" style={{ aspectRatio: "360/573" }}><img src={STILL[i]} alt={it.name + " 향수병"} /></div>
+                            <div className="bottle" style={{ aspectRatio: "360/573" }}><img src={STILL[i]} alt={it.name + " 향수병"} loading="lazy" decoding="async" /></div>
                             <span className="t">{it.name} · {it.hour}</span>
                         </div>
                     ))}
