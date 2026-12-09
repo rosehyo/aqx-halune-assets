@@ -5,8 +5,7 @@ import { createPortal } from "react-dom"
 import { RenderTarget } from "framer"
 
 // HALUNE cursor + collection card details (desktop pointers only).
-// A small dot with a trailing ring; the ring opens over links and becomes a "VIEW" disc over the
-// collection cards. Touch devices and the canvas get nothing. The system cursor is only hidden
+// A small dot with a trailing ring; the ring opens over links and the collection cards. Touch devices and the canvas get nothing. The system cursor is only hidden
 // once the custom one has actually moved, and form fields keep their own.
 // Cards are found by the element ids set on the canvas: hl-card-* and hl-rule-*.
 
@@ -19,11 +18,8 @@ html.hl-cur input,html.hl-cur textarea,html.hl-cur select{cursor:auto!important}
 .hlc .d{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff;mix-blend-mode:difference;transition:opacity .25s ease}
 .hlc .r{width:36px;height:36px;margin:-18px 0 0 -18px;mix-blend-mode:difference}
 .hlc .r b{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.6);transition:transform .45s cubic-bezier(.2,.7,.2,1),opacity .3s ease,border-color .3s ease}
-.hlc .v{width:84px;height:84px;margin:-42px 0 0 -42px}
-.hlc .v b{position:absolute;inset:0;border-radius:50%;background:#DCD5C7;display:flex;align-items:center;justify-content:center;font:400 10px/1 "Tenor Sans",sans-serif;letter-spacing:.32em;text-indent:.32em;color:#101010;transform:scale(0);opacity:0;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .3s ease}
 .hlc.link .d{opacity:0}.hlc.link .r b{transform:scale(1.6);border-color:#fff}
-.hlc.card .d{opacity:0}.hlc.card .r b{transform:scale(.4);opacity:0}.hlc.card .v b{transform:scale(1);opacity:1}
-.hlc.down .r b{transform:scale(.8)}.hlc.link.down .r b{transform:scale(1.35)}.hlc.card.down .v b{transform:scale(.9)}
+.hlc.down .r b{transform:scale(.8)}.hlc.link.down .r b{transform:scale(1.35)}
 .hlc.field .d,.hlc.field .r b{opacity:0}
 [id^="hl-rule-"]{position:relative;overflow:hidden}
 [id^="hl-rule-"]::after{content:"";position:absolute;inset:0;background:#AF9471;transform:scaleX(0);transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -47,27 +43,27 @@ export default function HaluneCursor(props) {
     useEffect(() => {
         const el = ref.current
         if (!fine || !el) return
-        const dot = el.querySelector(".d"), ring = el.querySelector(".r"), disc = el.querySelector(".v")
+        const dot = el.querySelector(".d"), ring = el.querySelector(".r")
         const calm = window.matchMedia("(prefers-reduced-motion:reduce)").matches
         let x = -100, y = -100, rx = -100, ry = -100, raf = 0, seen = false, state = ""
         const put = (n, a, b) => { n.style.transform = "translate3d(" + a + "px," + b + "px,0)" }
         const setState = (s) => {
             if (s === state) return
-            el.classList.remove("link", "card", "field")
+            el.classList.remove("link", "field")
             if (s) el.classList.add(s)
             state = s
         }
         const read = (t) => {
             if (!t || !t.closest) return ""
             if (t.closest("input,textarea,select")) return "field"
-            if (t.closest('[id^="hl-card-"]')) return "card"
+            if (t.closest('[id^="hl-card-"]')) return "link"
             if (t.closest('a,button,[role="button"],label,summary')) return "link"
             return ""
         }
         const tick = () => {
             const k = calm ? 1 : 0.2
             rx += (x - rx) * k; ry += (y - ry) * k
-            put(ring, rx, ry); put(disc, rx, ry)
+            put(ring, rx, ry)
             raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.1 ? requestAnimationFrame(tick) : 0
         }
         const move = (e) => {
@@ -107,7 +103,6 @@ export default function HaluneCursor(props) {
             {fine && typeof document !== "undefined"
                 ? createPortal(
                       <div ref={ref} className="hlc" aria-hidden="true">
-                          <i className="v"><b>VIEW</b></i>
                           <i className="r"><b /></i>
                           <i className="d" />
                       </div>,
