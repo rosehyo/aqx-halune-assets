@@ -5,6 +5,7 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // HALUNE hero film: a photographed scene. A short film plays once on load (the light
 // arrives and the bottle lights up), then hands over to a sharp still of its last frame.
 // Scrolling pushes the camera in on the bottle and lets the scene fall into darkness.
+// On phones the photograph fills the upper part of the screen and the copy sits below it.
 
 const STILL = "https://framerusercontent.com/images/zZSCz1H6BpnYAvCSmsxyBgUEBnw.webp"
 const FILM = "https://framerusercontent.com/assets/8WHIHMyVErFCg3AJzotpZBUMXB4.mp4"
@@ -37,11 +38,13 @@ const CSS = `
 .hlh .bar{position:fixed;left:0;top:0;height:1px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:0;z-index:60;pointer-events:none}
 .hlh.still{height:900px}.hlh.still .pin{position:relative;height:900px}.hlh.still .bar,.hlh.still .shade,.hlh.still video{display:none}
 @media(max-width:760px){
-.hlh{height:auto;--ox:75%}.hlh .pin{position:relative;height:100svh}
-.hlh .scrim{background:linear-gradient(0deg,#0c0a09e6 0%,#0c0a0999 30%,transparent 58%)}
-.hlh .copy{bottom:36px;right:20px}
-.hlh h1{font-size:clamp(46px,13vw,64px)}
-.hlh .sub{margin:18px 0 22px;font-size:16px}
+.hlh{height:190vh;--ox:75%;--mh:min(72svh,calc(100svh - 300px))}
+.hlh .media{inset:-2% -3% auto -3%;height:var(--mh);transform-origin:var(--ox) 45%}
+.hlh .scrim{background:linear-gradient(0deg,#0c0a09 0,#0c0a09 calc(100svh - var(--mh) + 4px),#0c0a0900 calc(100svh - var(--mh) + 17svh))}
+.hlh .copy{bottom:100px;right:20px}
+.hlh .eye{margin-bottom:12px}
+.hlh h1{font-size:clamp(40px,11.5vw,56px)}
+.hlh .sub{margin:14px 0 18px;font-size:16px;word-break:keep-all;text-wrap:balance}
 .hlh .side{display:none}}
 @media(prefers-reduced-motion:reduce){.hlh .dust,.hlh video{display:none}}
 `
@@ -129,9 +132,9 @@ export default function HaluneHero(props: Props) {
                 } else if (mode === "done") { L = 1; cover = 0 }
                 const le = ez(L)
                 hs.style.setProperty("--l", String(le))
-                hp += ((desk() ? pin(el) : 0) - hp) * 0.1
+                hp += (pin(el) - hp) * 0.1
                 const dx = sx - 0.5, dy = sy - 0.5
-                media.style.transform = "translate3d(" + dx * -14 + "px," + dy * -8 + "px,0) scale(" + (1 + Math.pow(hp, 0.85) * 0.36) + ")"
+                media.style.transform = "translate3d(" + dx * -14 + "px," + dy * -8 + "px,0) scale(" + (1 + Math.pow(hp, 0.85) * (desk() ? 0.36 : 0.26)) + ")"
                 shade.style.opacity = String(Math.max(cover, seg(hp, 0.58, 0.98) * 0.94))
                 copy.style.transform = "translate3d(0," + hp * -22 + "vh,0)"
                 copy.style.opacity = String(1 - seg(hp, 0.3, 0.7))

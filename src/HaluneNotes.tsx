@@ -3,9 +3,9 @@ import * as React from "react"
 import { useEffect, useRef } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
-// HALUNE notes (v2): one pinned timeline on desktop. A liquid distortion swaps the scene,
-// the giant title turns over letter by letter, and the bottle turns on its axis.
-// On phones each note becomes its own full-screen card.
+// HALUNE notes (v2): one pinned timeline. The scene swaps (with a liquid distortion on wide
+// screens), the giant title turns over letter by letter, and the bottle turns on its axis.
+// Phones get the same timeline in a portrait layout with lighter images.
 
 const BASE = "https://cdn.jsdelivr.net/gh/rosehyo/aqx-halune-assets@main/halune/"
 const NOTES = [
@@ -16,9 +16,16 @@ const NOTES = [
 const RAIL = ["Top", "Middle", "Base"]
 const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
 const TURN2 = [["https://framerusercontent.com/images/RXohTuDQuwx7qtpb6Mk5rFEMJg.webp", "https://framerusercontent.com/images/NMrEViFN39Ods5o4jEczdgsbZ8.webp"], ["https://framerusercontent.com/images/qSXT1ETEmNwRq5IVTXAvhWDyM.webp", "https://framerusercontent.com/images/75Zumle2hJ2BJZI7S9XN6lXKuXk.webp"], ["https://framerusercontent.com/images/8DOeYlQ50TQm8G9kBGKn3n3yIA.webp", "https://framerusercontent.com/images/yjLxxmOFCO9eufmGiNEZisMXAHQ.webp"]]
-/* frame f (0..39) of bottle i: 2K-upscaled turntable split over two 5x4 atlases */
-const frStyle = (i, f) => { f = ((Math.round(f) % 40) + 40) % 40; const j = f % 20; return { backgroundImage: "url(" + TURN2[i][f < 20 ? 0 : 1] + ")", backgroundPosition: ((j % 5) / 4) * 100 + "% " + (Math.floor(j / 5) / 3) * 100 + "%" } }
-const setFr = (el, i, f) => { const s = frStyle(i, f); if (el.style.backgroundImage !== s.backgroundImage) el.style.backgroundImage = s.backgroundImage; el.style.backgroundPosition = s.backgroundPosition }
+const TURN1 = ["https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp", "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp", "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"]
+/* frame f (0..39) of bottle i. Wide screens: 2K turntable split over two 5x4 atlases.
+   Phones (small): the lighter 720p turntable, one 8x5 atlas per bottle. */
+const frStyle = (i, f, small) => {
+    f = ((Math.round(f) % 40) + 40) % 40
+    if (small) return { backgroundImage: "url(" + TURN1[i] + ")", backgroundSize: "800% 500%", backgroundPosition: ((f % 8) / 7) * 100 + "% " + (Math.floor(f / 8) / 4) * 100 + "%" }
+    const j = f % 20
+    return { backgroundImage: "url(" + TURN2[i][f < 20 ? 0 : 1] + ")", backgroundSize: "500% 400%", backgroundPosition: ((j % 5) / 4) * 100 + "% " + (Math.floor(j / 5) / 3) * 100 + "%" }
+}
+const setFr = (el, i, f, small) => { const s = frStyle(i, f, small); el.style.backgroundImage = s.backgroundImage; el.style.backgroundSize = s.backgroundSize; el.style.backgroundPosition = s.backgroundPosition }
 const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 
@@ -59,19 +66,19 @@ const CSS = `
 .hln .rail .it.on i{width:64px}
 .hln .count{position:absolute;right:clamp(20px,4.5vw,64px);bottom:clamp(40px,9vh,96px);font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--mute)}
 .hln .count b{font-weight:300;color:var(--mist)}
-.hln .nm{display:none}
 .hln:not(.live) .fr,.hln:not(.live) .st{background-image:none!important}
 .hln.still{height:900px}.hln.still .pin{position:relative;height:900px}
 @media(max-width:760px){
-.hln{height:auto}.hln .pin{display:none}
-.hln .nm{display:block;position:relative;min-height:92svh;overflow:hidden;border-top:1px solid #ffffff10}
-.hln .nm .bgimg{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;will-change:transform}
-.hln .nm .shadeM{position:absolute;inset:0;background:linear-gradient(0deg,#101010f5 0%,#101010aa 42%,#10101040 100%)}
-.hln .nm .ttl{position:absolute;left:20px;top:14%;font-family:'Cormorant Garamond',serif;font-size:21vw;line-height:.85;color:#f3f0e9d9;white-space:normal;max-width:80%}
-.hln .nm .bottle{height:46svh;right:4%;top:20%}
-.hln .nm .txt{position:absolute;left:20px;right:20px;bottom:40px}
-.hln .nm .txt .t{color:var(--amber);margin-bottom:12px}
-.hln .nm .txt p{margin:0;font-size:16px}}
+.hln{height:420vh;--bh:min(38svh,330px)}
+.hln .shade{background:linear-gradient(180deg,#101010e6 0%,#10101066 34%,#10101055 58%,#101010f2 100%)}
+.hln .bgs img{transition:opacity .7s}
+.hln .titles .giant{left:20px;top:19%;font-size:13.2vw}
+.hln .refr,.hln .glint,.hln .rail{display:none}
+.hln .stand{left:50%}
+.hln .info{left:20px;right:20px;width:auto;bottom:108px;height:120px}
+.hln .info .t{font-size:11px;letter-spacing:.18em;white-space:nowrap;margin-bottom:10px}
+.hln .info p{font-size:15px;word-break:keep-all}
+.hln .count{right:20px;top:76px;bottom:auto;font-size:18px}}
 `
 
 const split = (s) => [...s].map((c, i) => <span key={i} className="c">{c === " " ? " " : c}</span>)
@@ -109,7 +116,7 @@ export default function HaluneNotes(props) {
         let px = 0.5, py = 0.5, sx = 0.5, sy = 0.5
         const onMove = (e) => { px = e.clientX / window.innerWidth; py = e.clientY / window.innerHeight }
         window.addEventListener("pointermove", onMove)
-        const nst = $(".pin"), bgs = $$(".bgs img"), nBgs = $(".bgs"), titles = $$(".titles .giant"), rtitles = $$(".refr .giant"), bottles = $$(".stand .bottle"), nRefr = $(".refr"), nGlint = $(".glint"), rows = $$(".info .row"), rails = $$(".rail .it"), nNum = $(".count b"), nms = $$(".nm")
+        const nst = $(".pin"), bgs = $$(".bgs img"), nBgs = $(".bgs"), titles = $$(".titles .giant"), rtitles = $$(".refr .giant"), bottles = $$(".stand .bottle"), nRefr = $(".refr"), nGlint = $(".glint"), rows = $$(".info .row"), rails = $$(".rail .it"), nNum = $(".count b")
         const ld = document.getElementById("hln-ld"), rt = document.getElementById("hln-rt")
         const t0 = performance.now()
         let raf = 0
@@ -117,13 +124,14 @@ export default function HaluneNotes(props) {
             const T = (now - t0) / 1000
             sx += (px - sx) * 0.06; sy += (py - sy) * 0.06
             if (rt) rt.setAttribute("baseFrequency", 0.002 + Math.sin(T * 0.6) * 0.0005 + " " + (0.02 + Math.cos(T * 0.4) * 0.004))
-            if (desk() && vis(el)) {
+            if (vis(el)) {
+                const wide = desk()
                 const p = pin(el)
                 const f = cl(p / 0.86) * 2, idx = Math.min(2, Math.round(f))
                 const k = f - Math.floor(f), tw = Math.floor(f) < 2 ? seg(k, 0.3, 0.7) : 0
                 const amp = Math.sin(tw * Math.PI)
                 if (ld) ld.setAttribute("scale", (amp * 160).toFixed(1))
-                nBgs.style.filter = amp > 0.01 ? "url(#hln-liquid)" : "none"
+                nBgs.style.filter = wide && amp > 0.01 ? "url(#hln-liquid)" : "none"
                 bgs.forEach((im, i) => { im.classList.toggle("on", i === idx); im.style.transform = "scale(1.04) translate(" + (sx - 0.5) * -14 + "px," + (-p * 30 + (sy - 0.5) * -10) + "px)" })
                 titles.forEach((g, i) => {
                     const rel = f - i;
@@ -145,7 +153,7 @@ export default function HaluneNotes(props) {
                     b.style.visibility = on ? "visible" : "hidden"
                     if (!on) return
                     const fr = b.querySelector(".fr"), st = b.querySelector(".st")
-                    setFr(fr, i, -a / 9)
+                    setFr(fr, i, -a / 9, !wide)
                     /* swap to the still only while the front-facing frame is showing, so the lettering never doubles */
                     const so = cl((4.5 - Math.abs(a)) / 3)
                     st.style.opacity = String(so)
@@ -157,7 +165,7 @@ export default function HaluneNotes(props) {
                 })
                 nRefr.style.opacity = String(cl(1 - turnAmt * 5))
                 const cur = bottles[idx]
-                clipTo(nRefr, cur, nst); clipTo(nGlint, cur, nst)
+                if (wide) { clipTo(nRefr, cur, nst); clipTo(nGlint, cur, nst) }
                 nGlint.style.background = "radial-gradient(30% 24% at " + sx * 100 + "% " + (30 + sy * 40) + "%,#fff3df44,transparent 70%)"
                 rows.forEach((r, i) => {
                     const on = cl(1 - Math.abs(f - i) * 2.2)
@@ -167,14 +175,6 @@ export default function HaluneNotes(props) {
                 rails.forEach((r, i) => r.classList.toggle("on", i === idx))
                 nNum.textContent = "0" + (idx + 1)
             }
-            if (!desk()) nms.forEach((m) => {
-                if (vis(m)) {
-                    const r = m.getBoundingClientRect(), q = (VH() - r.top) / (VH() + r.height)
-                    m.querySelector(".bgimg").style.transform = "translateY(" + (q - 0.5) * -8 + "%)"
-                    m.querySelector(".ttl").style.transform = "translateX(" + (q - 0.5) * -6 + "vw)"
-                    m.querySelector(".bottle").style.transform = "translateY(" + (q - 0.5) * -10 + "vh)"
-                }
-            })
             raf = requestAnimationFrame(frame)
         }
         raf = requestAnimationFrame(frame)
@@ -192,7 +192,7 @@ export default function HaluneNotes(props) {
                 <div className="L bgs">{NOTES.map((n, i) => <img key={i} className={i === 0 ? "on" : ""} src={BASE + n.bg} alt="" />)}</div>
                 <div className="L shade" />
                 <div className="L titles" aria-hidden="true">{NOTES.map((n, i) => <div key={i} className="giant" style={i ? { visibility: still ? "hidden" : undefined } : undefined}>{split(n.title)}</div>)}</div>
-                <div className="stand">{NOTES.map((n, i) => <div key={i} className="bottle" role="img" aria-label={n.name + " 향수병"} style={i && still ? { visibility: "hidden" } : undefined}><div className="fr" style={frStyle(i, 0)} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")" }} /></div>)}</div>
+                <div className="stand">{NOTES.map((n, i) => <div key={i} className="bottle" role="img" aria-label={n.name + " 향수병"} style={i && still ? { visibility: "hidden" } : undefined}><div className="fr" style={still ? frStyle(i, 0) : undefined} /><div className="st" style={{ backgroundImage: "url(" + STILL[i] + ")" }} /></div>)}</div>
                 <div className="refr" aria-hidden="true">{NOTES.map((n, i) => <div key={i} className="giant">{split(n.title)}</div>)}</div>
                 <div className="glint" aria-hidden="true" />
                 <div className="grain" aria-hidden="true" style={{ backgroundImage: GRAIN }} />
@@ -205,15 +205,6 @@ export default function HaluneNotes(props) {
                 <div className="rail t">{RAIL.map((r, i) => <div key={i} className={"it" + (i === 0 ? " on" : "")}>{r}<i /></div>)}</div>
                 <div className="count" aria-hidden="true"><b>01</b> / 03</div>
             </div>
-            {NOTES.map((n, i) => (
-                <div key={i} className="nm">
-                    <img className="bgimg" src={BASE + n.bg} alt={n.alt} loading="lazy" decoding="async" />
-                    <div className="shadeM" />
-                    <div className="ttl">{n.title}</div>
-                    <div className="bottle"><img src={STILL[i]} alt={n.name + " 향수병"} loading="lazy" decoding="async" /></div>
-                    <div className="txt"><p className="t">{n.t}</p><p>{n.l1} {n.l2}</p></div>
-                </div>
-            ))}
         </section>
     )
 }
