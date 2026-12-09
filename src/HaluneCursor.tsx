@@ -8,6 +8,7 @@ import { RenderTarget } from "framer"
 // A small dot with a trailing ring; the ring opens over links and the collection cards. Touch devices and the canvas get nothing. The system cursor is only hidden
 // once the custom one has actually moved, and form fields keep their own.
 // Cards are found by the element ids set on the canvas: hl-card-* and hl-rule-*.
+// Korean body copy in the canvas sections breaks between words, not inside them.
 
 const CSS = `
 html.hl-cur,html.hl-cur *{cursor:none!important}
@@ -21,6 +22,7 @@ html.hl-cur input,html.hl-cur textarea,html.hl-cur select{cursor:auto!important}
 .hlc.link .d{opacity:0}.hlc.link .r b{transform:scale(1.6);border-color:#fff}
 .hlc.down .r b{transform:scale(.8)}.hlc.link.down .r b{transform:scale(1.35)}
 .hlc.field .d,.hlc.field .r b{opacity:0}
+#manifesto p,#atelier p,#contact p,[id^="hl-card-"] p{word-break:keep-all;overflow-wrap:break-word}
 [id^="hl-rule-"]{position:relative;overflow:hidden}
 [id^="hl-rule-"]::after{content:"";position:absolute;inset:0;background:#AF9471;transform:scaleX(0);transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 @media(hover:hover){
