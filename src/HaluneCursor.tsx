@@ -23,6 +23,9 @@ html.hl-cur input,html.hl-cur textarea,html.hl-cur select{cursor:auto!important}
 .hlc.down .r b{transform:scale(.8)}.hlc.link.down .r b{transform:scale(1.35)}
 .hlc.field .d,.hlc.field .r b{opacity:0}
 #manifesto p,#atelier p,#contact p,[id^="hl-card-"] p{word-break:keep-all;overflow-wrap:break-word}
+html.hl-light [id="hl-nav"]{background:linear-gradient(180deg,rgba(243,240,233,.92) 0%,rgba(243,240,233,.6) 55%,rgba(243,240,233,0) 100%)!important}
+html.hl-light [id="hl-nav"] *{color:#1c1916!important;-webkit-text-fill-color:#1c1916!important}
+[id="hl-nav"] *{transition:color .35s ease,-webkit-text-fill-color .35s ease}
 [id^="hl-rule-"]{position:relative;overflow:hidden}
 [id^="hl-rule-"]::after{content:"";position:absolute;inset:0;background:#AF9471;transform:scaleX(0);transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
 @media(hover:hover){
@@ -40,6 +43,31 @@ export default function HaluneCursor(props) {
     useEffect(() => {
         if (canvas || typeof window === "undefined" || !window.matchMedia) return
         setFine(window.matchMedia("(hover:hover) and (pointer:fine)").matches)
+    }, [canvas])
+
+    // the nav turns dark-on-light while a light section (data on the canvas: id "manifesto") sits under it
+    useEffect(() => {
+        if (canvas || typeof window === "undefined") return
+        let raf = 0, on = false
+        const check = () => {
+            raf = 0
+            let light = false
+            document.querySelectorAll('[id="manifesto"]').forEach((m) => {
+                const r = m.getBoundingClientRect()
+                if (r.height > 0 && r.top < 56 && r.bottom > 36) light = true
+            })
+            if (light !== on) { on = light; document.documentElement.classList.toggle("hl-light", on) }
+        }
+        const req = () => { if (!raf) raf = requestAnimationFrame(check) }
+        check()
+        window.addEventListener("scroll", req, { passive: true })
+        window.addEventListener("resize", req, { passive: true })
+        return () => {
+            cancelAnimationFrame(raf)
+            window.removeEventListener("scroll", req)
+            window.removeEventListener("resize", req)
+            document.documentElement.classList.remove("hl-light")
+        }
     }, [canvas])
 
     useEffect(() => {
