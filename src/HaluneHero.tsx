@@ -38,13 +38,14 @@ const CSS = `
 .hlh .bar{position:fixed;left:0;top:0;height:1px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:0;z-index:60;pointer-events:none}
 .hlh.still{height:900px}.hlh.still .pin{position:relative;height:900px}.hlh.still .bar,.hlh.still .shade,.hlh.still video{display:none}
 @media(max-width:760px){
-.hlh{height:190vh;--ox:75%;--mh:min(72svh,calc(100svh - 300px))}
-.hlh .media{inset:-2% -3% auto -3%;height:var(--mh);transform-origin:var(--ox) 45%}
-.hlh .scrim{background:linear-gradient(0deg,#0c0a09 0,#0c0a09 calc(100svh - var(--mh) + 4px),#0c0a0900 calc(100svh - var(--mh) + 17svh))}
+.hlh{height:190vh;--ox:75%;--mt:38px;--mh:min(68svh,calc(100svh - 330px))}
+.hlh .media{inset:var(--mt) -3% auto -3%;height:var(--mh);transform-origin:var(--ox) 45%}
+.hlh .scrim{background:linear-gradient(0deg,#0c0a09 0,#0c0a09 calc(100svh - var(--mh) - var(--mt) + 4px),#0c0a0900 calc(100svh - var(--mh) - var(--mt) + 17svh)),linear-gradient(180deg,#0c0a09 0,#0c0a09 calc(var(--mt) - 6px),#0c0a0900 calc(var(--mt) + 40px))}
 .hlh .copy{bottom:100px;right:20px}
 .hlh .eye{margin-bottom:12px}
 .hlh h1{font-size:clamp(40px,11.5vw,56px)}
 .hlh .sub{margin:14px 0 18px;font-size:16px;word-break:keep-all;text-wrap:balance}
+.hlh .btn{white-space:nowrap;padding:0 20px;letter-spacing:.2em;font-size:11px}
 .hlh .side{display:none}}
 @media(prefers-reduced-motion:reduce){.hlh .dust,.hlh video{display:none}}
 `

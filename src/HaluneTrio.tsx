@@ -48,7 +48,7 @@ const CSS = `
 .hlt .cap{position:absolute;left:0;right:0;bottom:clamp(32px,7vh,72px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;padding:0 clamp(20px,4.5vw,64px)}
 .hlt .cap h3{margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(32px,4vw,56px);line-height:1.05;color:var(--mist)}
 .hlt .now{text-align:right}
-.hlt .now .nmT{display:block;font-family:'Tenor Sans',sans-serif;font-size:22px;letter-spacing:.4em;color:var(--mist);height:1.4em;overflow:hidden}
+.hlt .now .nmT{display:block;font-family:'Tenor Sans',sans-serif;font-size:22px;line-height:1.4;letter-spacing:.4em;color:var(--mist);height:1.4em;overflow:hidden}
 .hlt .now .nmT span{display:block;transition:transform .8s cubic-bezier(.7,0,.2,1)}
 .hlt .now .t{color:var(--mute)}
 .hlt:not(.live) .fr,.hlt:not(.live) .st{background-image:none!important}

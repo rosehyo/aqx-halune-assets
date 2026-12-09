@@ -69,13 +69,13 @@ const CSS = `
 .hln:not(.live) .fr,.hln:not(.live) .st{background-image:none!important}
 .hln.still{height:900px}.hln.still .pin{position:relative;height:900px}
 @media(max-width:760px){
-.hln{height:420vh;--bh:min(38svh,330px)}
+.hln{height:420vh;--bh:min(34svh,300px)}
 .hln .shade{background:linear-gradient(180deg,#101010e6 0%,#10101066 34%,#10101055 58%,#101010f2 100%)}
 .hln .bgs img{transition:opacity .7s}
-.hln .titles .giant{left:20px;top:19%;font-size:13.2vw}
+.hln .titles .giant{left:20px;top:19%;font-size:12.2vw}
 .hln .refr,.hln .glint,.hln .rail{display:none}
-.hln .stand{left:50%}
-.hln .info{left:20px;right:20px;width:auto;bottom:108px;height:120px}
+.hln .stand{left:50%;top:46%}
+.hln .info{left:20px;right:20px;width:auto;bottom:84px;height:120px}
 .hln .info .t{font-size:11px;letter-spacing:.18em;white-space:nowrap;margin-bottom:10px}
 .hln .info p{font-size:15px;word-break:keep-all}
 .hln .count{right:20px;top:76px;bottom:auto;font-size:18px}}
