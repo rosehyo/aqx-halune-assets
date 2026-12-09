@@ -96,7 +96,8 @@ export default function HaluneNotes(props) {
         const pin = (n) => { const r = n.getBoundingClientRect(); return cl(-r.top / (r.height - VH())) }
         const vis = (n) => { const r = n.getBoundingClientRect(); return r.bottom > -100 && r.top < VH() + 100 }
         const desk = () => window.innerWidth > 760
-        const G = { l: 0.084, r: 0.234, t: 0.386, b: 0.082 }
+        /* glass area inside the bottle cell, measured on the full-resolution still */
+        const G = { l: 0.104, r: 0.228, t: 0.426, b: 0.065 }
         const clipTo = (layer, bottle, stage) => {
             const b = bottle.getBoundingClientRect(), s = stage.getBoundingClientRect()
             const t = b.top - s.top + b.height * G.t, l = b.left - s.left + b.width * G.l, r = s.right - b.right + b.width * G.r, bo = s.bottom - b.bottom + b.height * G.b
@@ -145,7 +146,8 @@ export default function HaluneNotes(props) {
                     if (!on) return
                     const fr = b.querySelector(".fr"), st = b.querySelector(".st")
                     setFr(fr, i, -a / 9)
-                    const so = cl(1 - Math.abs(a) / 9)
+                    /* swap to the still only while the front-facing frame is showing, so the lettering never doubles */
+                    const so = cl((4.5 - Math.abs(a)) / 3)
                     st.style.opacity = String(so)
                     const m = Math.abs(a) / 90
                     turnAmt = m

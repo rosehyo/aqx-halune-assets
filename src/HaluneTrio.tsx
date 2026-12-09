@@ -112,7 +112,7 @@ export default function HaluneTrio(props) {
                     it.style.transform = "translate3d(" + x + "px,0," + (z - R) + "px)"
                     /* the bottle shows the real angle it faces as it travels round; a sharp still when it faces us */
                     const deg = (((i * 120 + rot) % 360) + 540) % 360 - 180
-                    const so = String(Math.max(0, 1 - Math.abs(deg) / 9))
+                    const so = String(Math.max(0, Math.min(1, (4.5 - Math.abs(deg)) / 3)))
                     it.querySelectorAll(".fr").forEach((n) => setFr(n, i, -deg / 9))
                     it.querySelectorAll(".st").forEach((n) => { n.style.opacity = so })
                     it.style.filter = "brightness(" + (0.25 + 0.75 * Math.max(0, fr) ** 2) + ") blur(" + (1 - fr) * 1.6 + "px)"
