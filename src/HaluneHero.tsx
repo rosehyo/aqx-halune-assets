@@ -2,13 +2,13 @@ import * as React from "react"
 import { useEffect, useRef } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
-// HALUNE hero film: a photographed scene. A short film plays once on load (the light
-// arrives and the bottle lights up) and holds its last frame; a sharp still replaces it unseen.
+// HALUNE hero film: a photographed scene. An 8s film plays once on load (light enters an empty
+// stage, smoke gathers, the bottle appears) and holds its last frame; a sharp still replaces it unseen.
 // Scrolling pushes the camera in on the bottle and lets the scene fall into darkness.
 // On phones the photograph fills the upper part of the screen and the copy sits below it.
 
 const STILL = "https://framerusercontent.com/images/zZSCz1H6BpnYAvCSmsxyBgUEBnw.webp"
-const FILM = "https://framerusercontent.com/assets/8WHIHMyVErFCg3AJzotpZBUMXB4.mp4"
+const FILM = "https://framerusercontent.com/assets/M4pQZmgPysgUofd7IHDIDofwh8.mp4"
 const GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 const CSS = `
@@ -113,7 +113,6 @@ export default function HaluneHero(props: Props) {
             vid.addEventListener("playing", onPlaying)
             vid.addEventListener("ended", onEnded)
             vid.addEventListener("error", toFade)
-            vid.playbackRate = 0.8
             const p = vid.play()
             if (p && p.catch) p.catch(toFade)
         }
@@ -127,8 +126,8 @@ export default function HaluneHero(props: Props) {
             bar.style.transform = "scaleX(" + (sh > 0 ? window.scrollY / sh : 0) + ")"
             if (vis(el)) {
                 if (mode === "film") {
-                    // the light finishes arriving about 2.5s into the clip; the rest is a near-still hold
-                    L = seg(vid.currentTime, 0.6, 2.3); cover = 0
+                    // the light enters during the first two seconds; the copy lights up with it
+                    L = seg(vid.currentTime, 0.8, 2.8); cover = 0
                 } else if (mode === "fade") {
                     const k = (now - tFade) / 1000
                     cover = 1 - ez(seg(k, 0, 2.2)); L = seg(k, 0.5, 2.4)
