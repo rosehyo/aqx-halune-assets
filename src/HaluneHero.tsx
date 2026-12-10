@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react"
 import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
 // HALUNE hero film: a photographed scene. A short film plays once on load (the light
-// arrives and the bottle lights up) and, at its last frame, hands over to a sharp still.
+// arrives and the bottle lights up) and holds its last frame; a sharp still replaces it unseen.
 // Scrolling pushes the camera in on the bottle and lets the scene fall into darkness.
 // On phones the photograph fills the upper part of the screen and the copy sits below it.
 
@@ -19,8 +19,8 @@ const CSS = `
 .hlh .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
 .hlh .media{position:absolute;inset:-3%;transform-origin:var(--ox) 52%;will-change:transform}
 .hlh .media img,.hlh .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox) 50%;display:block;user-select:none;-webkit-user-drag:none}
-.hlh .media video{opacity:0;transition:opacity .6s ease}
-.hlh .media video.on{opacity:1;transition:none}
+.hlh .media video{opacity:0}
+.hlh .media video.on{opacity:1}
 .hlh .shade{position:absolute;inset:0;background:var(--bg);pointer-events:none}
 .hlh .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c0a09b3 0%,#0c0a0966 28%,transparent 56%),linear-gradient(0deg,#0c0a0980,transparent 22%)}
 .hlh .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-size:160px 160px}
@@ -101,7 +101,11 @@ export default function HaluneHero(props: Props) {
         const t0 = performance.now()
         const toFade = () => { if (mode === "wait") { mode = "fade"; tFade = performance.now() } }
         const onPlaying = () => { if (mode === "wait") { mode = "film"; vid.classList.add("on") } }
-        const onEnded = () => { if (mode === "film") { mode = "done"; vid.classList.remove("on") } }
+        // The clip's frames do not sit exactly on the still (the still is framed a few percent
+        // larger), so the two are never cross-faded on screen. The clip holds its last frame and
+        // the still takes over only while the scene is dark or out of view.
+        const onEnded = () => { if (mode === "film") mode = "done" }
+        const swapToStill = () => { if (mode === "done" && vid.classList.contains("on")) vid.classList.remove("on") }
         const saveData = !!((navigator as any).connection && (navigator as any).connection.saveData)
         if (saveData) toFade()
         else if (!RM) {
@@ -123,11 +127,8 @@ export default function HaluneHero(props: Props) {
             bar.style.transform = "scaleX(" + (sh > 0 ? window.scrollY / sh : 0) + ")"
             if (vis(el)) {
                 if (mode === "film") {
-                    // The light finishes arriving about 2.5s into the clip. The frame keeps drifting
-                    // until the clip's last frame, which is the one the still matches, so the clip
-                    // runs to its end (a little faster) and only then hands over to the still.
+                    // the light finishes arriving about 2.5s into the clip; the rest is a near-still hold
                     L = seg(vid.currentTime, 0.6, 2.3); cover = 0
-                    if (vid.currentTime > 2.7 && vid.playbackRate < 1.2) vid.playbackRate = 1.25
                 } else if (mode === "fade") {
                     const k = (now - tFade) / 1000
                     cover = 1 - ez(seg(k, 0, 2.2)); L = seg(k, 0.5, 2.4)
@@ -138,7 +139,9 @@ export default function HaluneHero(props: Props) {
                 hp += (pin(el) - hp) * 0.1
                 const dx = sx - 0.5, dy = sy - 0.5
                 media.style.transform = "translate3d(" + dx * -14 + "px," + dy * -8 + "px,0) scale(" + (1 + Math.pow(hp, 0.85) * (desk() ? 0.36 : 0.26)) + ")"
-                shade.style.opacity = String(Math.max(cover, seg(hp, 0.58, 0.98) * 0.94))
+                const dark = Math.max(cover, seg(hp, 0.58, 0.98) * 0.94)
+                shade.style.opacity = String(dark)
+                if (dark >= 0.9) swapToStill()
                 copy.style.transform = "translate3d(0," + hp * -22 + "vh,0)"
                 copy.style.opacity = String(1 - seg(hp, 0.3, 0.7))
                 cx.clearRect(0, 0, cv.width, cv.height)
@@ -151,7 +154,7 @@ export default function HaluneHero(props: Props) {
                     cx.globalAlpha = p.a * inBeam * le * (1 - seg(hp, 0.4, 0.9)); cx.fillStyle = "#ffe4bd"
                     cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill()
                 })
-            }
+            } else swapToStill()
             raf = requestAnimationFrame(frame)
         }
         raf = requestAnimationFrame(frame)
