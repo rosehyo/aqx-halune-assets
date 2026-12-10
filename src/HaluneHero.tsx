@@ -21,6 +21,11 @@ const CSS = `
 .hlh .media img,.hlh .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox) 50%;display:block;user-select:none;-webkit-user-drag:none}
 .hlh .media video{opacity:0;transition:opacity 1s ease}
 .hlh .media video.on{opacity:1;transition:none}
+.hlh .glint{position:absolute;overflow:hidden;border-radius:12%/10%;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity 1.2s ease}
+.hlh .pin.lit .glint{opacity:.4}
+.hlh .glint i{position:absolute;top:-30%;left:0;width:46%;height:160%;background:linear-gradient(90deg,rgba(255,238,210,0) 0%,rgba(255,238,210,.28) 38%,rgba(255,246,228,.6) 50%,rgba(255,238,210,.28) 62%,rgba(255,238,210,0) 100%);filter:blur(5px);transform:translate3d(-140%,0,0) skewX(-18deg);will-change:transform}
+.hlh .pin.lit .glint i{animation:hlhGlint 6.4s cubic-bezier(.45,.05,.3,1) 1.2s infinite}
+@keyframes hlhGlint{0%{transform:translate3d(-140%,0,0) skewX(-18deg)}14%,100%{transform:translate3d(260%,0,0) skewX(-18deg)}}
 .hlh .shade{position:absolute;inset:0;background:var(--bg);pointer-events:none}
 .hlh .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c0a09b3 0%,#0c0a0966 28%,transparent 56%),linear-gradient(0deg,#0c0a0980,transparent 22%)}
 .hlh .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-size:160px 160px}
@@ -36,7 +41,7 @@ const CSS = `
 .hlh .btn:hover{background:var(--amber);color:var(--bg)}
 .hlh .side{position:absolute;right:clamp(20px,4.5vw,64px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;color:var(--mute);margin:0;opacity:var(--l,1)}
 .hlh .bar{position:fixed;left:0;top:0;height:1px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:0;z-index:60;pointer-events:none}
-.hlh.still{height:900px}.hlh.still .pin{position:relative;height:900px}.hlh.still .bar,.hlh.still .shade,.hlh.still video{display:none}
+.hlh.still{height:900px}.hlh.still .pin{position:relative;height:900px}.hlh.still .bar,.hlh.still .shade,.hlh.still .glint,.hlh.still video{display:none}
 @media(max-width:760px){
 .hlh{height:190vh;--ox:75%;--mt:38px;--mh:min(68svh,calc(100svh - 330px))}
 .hlh .media{inset:var(--mt) -3% auto -3%;height:var(--mh);transform-origin:var(--ox) 45%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 15%);mask-image:linear-gradient(180deg,transparent 0,#000 15%)}
@@ -47,7 +52,7 @@ const CSS = `
 .hlh .sub{margin:14px 0 18px;font-size:16px;word-break:keep-all;text-wrap:balance}
 .hlh .btn{white-space:nowrap;padding:0 20px;letter-spacing:.2em;font-size:11px}
 .hlh .side{display:none}}
-@media(prefers-reduced-motion:reduce){.hlh .dust,.hlh video{display:none}}
+@media(prefers-reduced-motion:reduce){.hlh .dust,.hlh .glint,.hlh video{display:none}}
 `
 
 interface Props {
@@ -95,6 +100,26 @@ export default function HaluneHero(props: Props) {
         sizeDust()
         window.addEventListener("resize", sizeDust)
 
+        // Glint: a thin band of light that crosses the glass body. Its box follows the bottle
+        // through the same cover-fit maths the photograph uses, so it stays on the glass at any size.
+        const glint = q(".glint") as HTMLElement, pic = q(".media img") as HTMLImageElement
+        const BOX = { x0: 0.574, x1: 0.771, y0: 0.372, y1: 0.806 }
+        const placeGlint = () => {
+            const mw = media.clientWidth, mh = media.clientHeight
+            if (!mw || !mh) return
+            const nw = pic.naturalWidth || 2576, nh = pic.naturalHeight || 1438
+            const ox = (parseFloat(getComputedStyle(el).getPropertyValue("--ox")) || 67) / 100
+            const s = Math.max(mw / nw, mh / nh), dw = nw * s, dh = nh * s
+            const offX = (mw - dw) * ox, offY = (mh - dh) * 0.5
+            glint.style.left = offX + BOX.x0 * dw + "px"
+            glint.style.top = offY + BOX.y0 * dh + "px"
+            glint.style.width = (BOX.x1 - BOX.x0) * dw + "px"
+            glint.style.height = (BOX.y1 - BOX.y0) * dh + "px"
+        }
+        placeGlint()
+        pic.addEventListener("load", placeGlint)
+        window.addEventListener("resize", placeGlint)
+
         // Intro: "film" while the clip plays, "fade" when it could not, "done" afterwards.
         let mode: "wait" | "film" | "fade" | "done" = RM ? "done" : "wait"
         let L = RM ? 1 : 0, cover = RM ? 0 : 1, tFade = 0
@@ -131,6 +156,7 @@ export default function HaluneHero(props: Props) {
                     cover = 1 - ez(seg(k, 0, 2.2)); L = seg(k, 0.5, 2.4)
                     if (k > 2.4) mode = "done"
                 } else if (mode === "done") { L = 1; cover = 0 }
+                if (mode === "done" && !hs.classList.contains("lit")) hs.classList.add("lit")
                 const le = ez(L)
                 hs.style.setProperty("--l", String(le))
                 hp += (pin(el) - hp) * 0.1
@@ -158,6 +184,8 @@ export default function HaluneHero(props: Props) {
             window.clearTimeout(giveUp)
             window.removeEventListener("pointermove", onMove)
             window.removeEventListener("resize", sizeDust)
+            window.removeEventListener("resize", placeGlint)
+            pic.removeEventListener("load", placeGlint)
             vid.removeEventListener("playing", onPlaying)
             vid.removeEventListener("ended", onEnded)
             vid.removeEventListener("error", toFade)
@@ -172,6 +200,7 @@ export default function HaluneHero(props: Props) {
                 <div className="media">
                     <img src={STILL} alt="빛줄기 아래 트래버틴 석판 위에 놓인 HALUNE AUBE 향수병" />
                     <video muted playsInline preload="auto" aria-hidden="true" />
+                    <div className="glint" aria-hidden="true"><i /></div>
                 </div>
                 <div className="shade" style={{ opacity: still ? 0 : 1 }} />
                 <div className="scrim" />
