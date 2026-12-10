@@ -5,7 +5,8 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 // HALUNE hero film: a photographed scene. An 8s film plays once on load (light enters an empty
 // stage, smoke gathers, the bottle appears) and holds its last frame; a sharp still replaces it unseen.
 // Scrolling pushes the camera in on the bottle and lets the scene fall into darkness.
-// On phones the photograph fills the upper part of the screen and the copy sits below it.
+// From tablet width up the film is fitted to the screen width (never cropped at the sides);
+// on phones the photograph fills the upper part of the screen and the copy sits below it.
 
 const STILL = "https://framerusercontent.com/images/zZSCz1H6BpnYAvCSmsxyBgUEBnw.webp"
 const FILM = "https://framerusercontent.com/assets/J7m1LzuLme7y2kD4oOPHdR6w0.mp4"
@@ -17,7 +18,8 @@ const CSS = `
 .hlh a{color:inherit;text-decoration:none}
 .hlh .t{font-family:'Tenor Sans',sans-serif;letter-spacing:.3em;font-size:12px;text-transform:uppercase}
 .hlh .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
-.hlh .media{position:absolute;inset:-3%;transform-origin:var(--ox) 52%;will-change:transform}
+.hlh{--fh:calc((100vw + 24px)*.5625);--gap:calc(100svh - var(--fh))}
+.hlh .media{position:absolute;left:-12px;width:calc(100% + 24px);aspect-ratio:16/9;top:min(calc(var(--gap)*.38),calc(var(--gap)*.5));transform-origin:var(--ox) 52%;will-change:transform;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 84%,transparent 100%)}
 .hlh .media img,.hlh .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox) 50%;display:block;user-select:none;-webkit-user-drag:none}
 .hlh .media video{opacity:0}
 .hlh .media video.on{opacity:1}
@@ -36,10 +38,10 @@ const CSS = `
 .hlh .btn:hover{background:var(--amber);color:var(--bg)}
 .hlh .side{position:absolute;right:clamp(20px,4.5vw,64px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;color:var(--mute);margin:0;opacity:var(--l,1)}
 .hlh .bar{position:fixed;left:0;top:0;height:1px;width:100%;background:var(--amber);transform:scaleX(0);transform-origin:0;z-index:60;pointer-events:none}
-.hlh.still{height:900px}.hlh.still .pin{position:relative;height:900px}.hlh.still .bar,.hlh.still .shade,.hlh.still video{display:none}
+.hlh.still{height:900px}.hlh.still .pin{position:relative;height:900px}.hlh.still .media{top:70px}.hlh.still .bar,.hlh.still .shade,.hlh.still video{display:none}
 @media(max-width:760px){
 .hlh{height:190vh;--ox:75%;--mt:38px;--mh:min(68svh,calc(100svh - 330px))}
-.hlh .media{inset:var(--mt) -3% auto -3%;height:var(--mh);transform-origin:var(--ox) 45%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 15%);mask-image:linear-gradient(180deg,transparent 0,#000 15%)}
+.hlh .media{inset:var(--mt) -3% auto -3%;width:auto;aspect-ratio:auto;height:var(--mh);transform-origin:var(--ox) 45%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 15%);mask-image:linear-gradient(180deg,transparent 0,#000 15%)}
 .hlh .scrim{background:linear-gradient(0deg,#0c0a09 0,#0c0a09 calc(100svh - var(--mh) - var(--mt) + 4px),#0c0a0900 calc(100svh - var(--mh) - var(--mt) + 17svh)),linear-gradient(180deg,#0c0a09 0,#0c0a09 calc(var(--mt) - 6px),#0c0a0900 calc(var(--mt) + 40px))}
 .hlh .copy{bottom:64px;right:20px}
 .hlh .eye{margin-bottom:12px}
