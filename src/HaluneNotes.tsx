@@ -9,9 +9,9 @@ import { addPropertyControls, ControlType, RenderTarget } from "framer"
 
 const BASE = "https://cdn.jsdelivr.net/gh/rosehyo/aqx-halune-assets@main/halune/"
 const NOTES = [
-    { bg: "note-top.jpg", alt: "물방울이 맺힌 베르가못 껍질", title: "The First Light", b: "b-aube.webp", name: "AUBE", t: "Top note · 베르가못 · 시트러스", l1: "새벽 공기처럼 맑게 시작되는 첫인상.", l2: "빛이 껍질 위로 번지는 순간을 담았습니다.", l3: "쌉싸름한 베르가못이 가장 먼저 닿습니다." },
-    { bg: "note-mid.jpg", alt: "빛을 머금은 아이리스 꽃잎", title: "The Quiet Bloom", b: "b-iris.webp", name: "IRIS", t: "Middle note · 아이리스 · 머스크", l1: "꽃잎이 천천히 열리는 오후의 고요.", l2: "부드러운 파우더 결이 피부에 머뭅니다.", l3: "머스크가 그 위를 얇게 감싸 줍니다." },
-    { bg: "note-base.jpg", alt: "연기가 피어오르는 그을린 나무", title: "What Remains", b: "b-noir.webp", name: "NOIR", t: "Base note · 시더우드 · 스모크", l1: "모든 것이 지나간 뒤에 남는 깊은 밤.", l2: "나무와 연기가 오래도록 남습니다.", l3: "옷깃에 밴 온기처럼 다음 날까지 이어집니다." },
+    { bg: "note-top.jpg", alt: "물방울이 맺힌 베르가못 껍질", title: "The First Light", b: "b-aube.webp", name: "AUBE", t: "Top note · 베르가못 · 시트러스", l1: "새벽 공기처럼 맑게 시작되는 첫인상.", l2: "빛이 껍질 위로 번지는 순간을 담았습니다.", l3: "쌉싸름한 베르가못이 가장 먼저 닿습니다.", l4: "이어서 화이트 티의 맑은 단맛이 남습니다." },
+    { bg: "note-mid.jpg", alt: "빛을 머금은 아이리스 꽃잎", title: "The Quiet Bloom", b: "b-iris.webp", name: "IRIS", t: "Middle note · 아이리스 · 머스크", l1: "꽃잎이 천천히 열리는 오후의 고요.", l2: "부드러운 파우더 결이 피부에 머뭅니다.", l3: "머스크가 그 위를 얇게 감싸 줍니다.", l4: "오래 입은 니트처럼 편안하게 가라앉습니다." },
+    { bg: "note-base.jpg", alt: "연기가 피어오르는 그을린 나무", title: "What Remains", b: "b-noir.webp", name: "NOIR", t: "Base note · 시더우드 · 스모크", l1: "모든 것이 지나간 뒤에 남는 깊은 밤.", l2: "나무와 연기가 오래도록 남습니다.", l3: "옷깃에 밴 온기처럼 다음 날까지 이어집니다.", l4: "앰버의 단맛이 마지막까지 곁을 지킵니다." },
 ]
 const RAIL = ["Top", "Middle", "Base"]
 const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
@@ -75,7 +75,7 @@ const CSS = `
 .hln .titles .giant{left:20px;top:19%;font-size:12.2vw}
 .hln .refr,.hln .glint,.hln .rail{display:none}
 .hln .stand{left:50%;top:46%}
-.hln .info{left:20px;right:20px;width:auto;bottom:84px;height:120px}
+.hln .info{left:20px;right:20px;width:auto;bottom:52px;height:120px}
 .hln .info .t{font-size:11px;letter-spacing:.18em;white-space:nowrap;margin-bottom:10px}
 .hln .info p{font-size:15px;word-break:keep-all}
 .hln .count{right:20px;top:76px;bottom:auto;font-size:18px}}
@@ -199,7 +199,7 @@ export default function HaluneNotes(props) {
                 <div className="info">{NOTES.map((n, i) => (
                     <div key={i} className="row" style={i && still ? { visibility: "hidden" } : undefined}>
                         <span className="line t"><span>{n.t}</span></span>
-                        <p><span className="line"><span>{n.l1}</span></span><span className="line"><span>{n.l2}</span></span><span className="line"><span>{n.l3}</span></span></p>
+                        <p><span className="line"><span>{n.l1}</span></span><span className="line"><span>{n.l2}</span></span><span className="line"><span>{n.l3}</span></span><span className="line"><span>{n.l4}</span></span></p>
                     </div>))}
                 </div>
                 <div className="rail t">{RAIL.map((r, i) => <div key={i} className={"it" + (i === 0 ? " on" : "")}>{r}<i /></div>)}</div>

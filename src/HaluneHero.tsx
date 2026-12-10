@@ -31,7 +31,7 @@ const CSS = `
 .hlh h1 .dimT{color:#2a241e}
 .hlh h1 .litT{position:absolute;inset:0;color:var(--mist);-webkit-mask-image:linear-gradient(100deg,#000 calc(var(--l,1)*160% - 60%),transparent calc(var(--l,1)*160% - 35%));mask-image:linear-gradient(100deg,#000 calc(var(--l,1)*160% - 60%),transparent calc(var(--l,1)*160% - 35%))}
 .hlh .eye{color:var(--amber);margin:0 0 20px;opacity:var(--l,1)}
-.hlh .sub{margin:26px 0 30px;font-size:17px;color:var(--ivory);opacity:var(--l,1)}
+.hlh .sub{margin:26px 0 30px;font-size:17px;color:var(--ivory);opacity:var(--l,1);word-break:keep-all}
 .hlh .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border:1px solid var(--amber);opacity:var(--l,1);transition:background .4s,color .4s}
 .hlh .btn:hover{background:var(--amber);color:var(--bg)}
 .hlh .side{position:absolute;right:clamp(20px,4.5vw,64px);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;color:var(--mute);margin:0;opacity:var(--l,1)}
@@ -41,7 +41,7 @@ const CSS = `
 .hlh{height:190vh;--ox:75%;--mt:38px;--mh:min(68svh,calc(100svh - 330px))}
 .hlh .media{inset:var(--mt) -3% auto -3%;height:var(--mh);transform-origin:var(--ox) 45%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 15%);mask-image:linear-gradient(180deg,transparent 0,#000 15%)}
 .hlh .scrim{background:linear-gradient(0deg,#0c0a09 0,#0c0a09 calc(100svh - var(--mh) - var(--mt) + 4px),#0c0a0900 calc(100svh - var(--mh) - var(--mt) + 17svh)),linear-gradient(180deg,#0c0a09 0,#0c0a09 calc(var(--mt) - 6px),#0c0a0900 calc(var(--mt) + 40px))}
-.hlh .copy{bottom:100px;right:20px}
+.hlh .copy{bottom:64px;right:20px}
 .hlh .eye{margin-bottom:12px}
 .hlh h1{font-size:clamp(40px,11.5vw,56px)}
 .hlh .sub{margin:14px 0 18px;font-size:16px;word-break:keep-all;text-wrap:balance}
@@ -196,7 +196,7 @@ HaluneHero.defaultProps = {
     title1: "Beyond",
     title2: "the visible.",
     eyebrow: "Maison de parfum",
-    sub: "보이는 것 너머, 언어로 담을 수 없는 감각을 위한 향.",
+    sub: "보이는 것 너머, 언어로 담을 수 없는 감각을 위한 향. 하루의 빛을 따라 세 개의 향을 만들었습니다.",
     cta: "Discover the collection",
     ctaLink: "#collection",
     side: "Eau de parfum — Seoul",

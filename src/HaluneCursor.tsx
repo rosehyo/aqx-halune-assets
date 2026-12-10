@@ -22,7 +22,7 @@ html.hl-cur input,html.hl-cur textarea,html.hl-cur select{cursor:auto!important}
 .hlc.link .d{opacity:0}.hlc.link .r b{transform:scale(1.6);border-color:#fff}
 .hlc.down .r b{transform:scale(.8)}.hlc.link.down .r b{transform:scale(1.35)}
 .hlc.field .d,.hlc.field .r b{opacity:0}
-#manifesto p,#atelier p,#contact p,[id^="hl-card-"] p{word-break:keep-all;overflow-wrap:break-word}
+#manifesto p,#atelier p,#contact p,#collection p,[id^="hl-card-"] p,[id^="hl-ed-"] p{word-break:keep-all;overflow-wrap:break-word}
 html.hl-light [id="hl-nav"]{background:linear-gradient(180deg,rgba(243,240,233,.92) 0%,rgba(243,240,233,.6) 55%,rgba(243,240,233,0) 100%)!important}
 html.hl-light [id="hl-nav"] *{color:#1c1916!important;-webkit-text-fill-color:#1c1916!important}
 [id="hl-nav"] *{transition:color .35s ease,-webkit-text-fill-color .35s ease}

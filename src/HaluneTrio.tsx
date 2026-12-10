@@ -48,6 +48,7 @@ const CSS = `
 .hlt .cap{position:absolute;left:0;right:0;bottom:clamp(32px,7vh,72px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;padding:0 clamp(20px,4.5vw,64px)}
 .hlt .cap h3{margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(32px,4vw,56px);line-height:1.05;color:var(--mist)}
 .hlt .now{text-align:right}
+.hlt .cap .lede{flex:0 0 100%;box-sizing:border-box;padding-right:max(0px,calc(100% - 520px));margin:-4px 0 0;font-size:16px;line-height:1.75;font-weight:300;color:var(--mist);opacity:.72;word-break:keep-all}
 .hlt .now .nmT{display:block;font-family:'Tenor Sans',sans-serif;font-size:22px;line-height:1.4;letter-spacing:.4em;color:var(--mist);height:1.4em;overflow:hidden}
 .hlt .now .nmT span{display:block;transition:transform .8s cubic-bezier(.7,0,.2,1)}
 .hlt .now .t{color:var(--mute)}
@@ -57,8 +58,9 @@ const CSS = `
 .hlt{height:260vh;--bh:min(34svh,300px)}
 .hlt .ring{top:50%}
 .hlt .marq{top:13%;font-size:22vw}
-.hlt .cap{bottom:104px;flex-wrap:nowrap;gap:12px}
-.hlt .cap h3{font-size:28px;white-space:nowrap}
+.hlt .cap{bottom:48px;gap:12px}
+.hlt .cap .lede{font-size:13.5px;margin:0;padding-right:0}
+.hlt .cap h3{font-size:26px;white-space:nowrap;flex:1;min-width:0}
 .hlt .now{flex:none}
 .hlt .now .nmT{font-size:16px;letter-spacing:.3em}}
 `
@@ -142,6 +144,7 @@ export default function HaluneTrio(props) {
                 <div className="cap">
                     <h3>{line1}<br />{line2}</h3>
                     <div className="now"><span className="nmT"><span>AUBE<br />IRIS<br />NOIR</span></span><span className="t">Dawn</span></div>
+                    <p className="lede">같은 유리, 같은 돌. 달라지는 것은 그 안에 담긴 빛의 시간뿐입니다. 새벽의 AUBE, 오후의 IRIS, 깊은 밤의 NOIR를 천천히 돌려 보세요.</p>
                 </div>
             </div>
         </section>
