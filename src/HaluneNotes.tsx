@@ -13,7 +13,7 @@ const NOTES = [
     { bg: "note-mid.jpg", alt: "빛을 머금은 아이리스 꽃잎", title: "The Quiet Bloom", b: "b-iris.webp", name: "IRIS", t: "Heart note · Iris · Cashmere musk", l1: "꽃잎이 천천히 열리는 오후의 고요.", l2: "부드러운 파우더 결이 피부에 머뭅니다.", l3: "머스크가 그 위를 얇게 감싸 줍니다.", l4: "오래 입은 니트처럼 편안하게 가라앉습니다." },
     { bg: "note-base.jpg", alt: "연기가 피어오르는 그을린 나무", title: "What Remains", b: "b-noir.webp", name: "NOIR", t: "Base note · Cedarwood · Incense", l1: "모든 것이 지나간 뒤에 남는 깊은 밤.", l2: "나무와 연기가 오래도록 남습니다.", l3: "옷깃에 밴 온기처럼 다음 날까지 이어집니다.", l4: "앰버의 단맛이 마지막까지 곁을 지킵니다." },
 ]
-const RAIL = ["Top", "Middle", "Base"]
+const RAIL = ["Top", "Heart", "Base"]
 const STILL = ["https://framerusercontent.com/images/wNNQdo3f2wR8AE7P5Turt4gpoC4.webp", "https://framerusercontent.com/images/dRO5J3QCyQcYSrAUhGN69YZNDmQ.webp", "https://framerusercontent.com/images/K2u9kmpADo9nfTDXOOEAPZkgU.webp"]
 const TURN2 = [["https://framerusercontent.com/images/RXohTuDQuwx7qtpb6Mk5rFEMJg.webp", "https://framerusercontent.com/images/NMrEViFN39Ods5o4jEczdgsbZ8.webp"], ["https://framerusercontent.com/images/qSXT1ETEmNwRq5IVTXAvhWDyM.webp", "https://framerusercontent.com/images/75Zumle2hJ2BJZI7S9XN6lXKuXk.webp"], ["https://framerusercontent.com/images/8DOeYlQ50TQm8G9kBGKn3n3yIA.webp", "https://framerusercontent.com/images/yjLxxmOFCO9eufmGiNEZisMXAHQ.webp"]]
 const TURN1 = ["https://framerusercontent.com/images/pjXbPUCuhjN9i9aKOftfv0HKbQw.webp", "https://framerusercontent.com/images/2Kom3oxptpmuiI18utQad2I.webp", "https://framerusercontent.com/images/pNZExavsGcDybfThMNEYFSkm5Xs.webp"]
